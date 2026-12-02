@@ -340,10 +340,10 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
         }
     }
 
-    // Project waivers matching multiple files count once; independent inline waivers in separate files count individually
+    // Project waivers matching multiple files count once; independent inline directives (file + line) count individually
     const distinctActiveWaivers = new Set(allWaived.map(w => (
         w.source === 'inline'
-            ? `inline::${w.file}::${w.id}::${w.reason}`
+            ? `inline::${w.file}::${w.line ?? 0}::${w.id}::${w.reason}`
             : `project::${w.id}::${w.reason}`
     )));
     if (distinctActiveWaivers.size > 5 && !allWarnings.some(w => w.includes('too-many-waivers'))) {

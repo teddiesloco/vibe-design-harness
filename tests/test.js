@@ -396,6 +396,7 @@ assert(!kotlinThrowLint.findings.some(f => f.id === 'marketing-buzzword' || f.id
 assert(!lintUI('const n = 1; // <div onClick="go()">').findings.some(f => f.id === 'clickable-div'), 'Trailing // comment must produce 0 clickable-div false positives');
 assert(!lintUI(`throw new Error('<div onClick="go()">')`).findings.some(f => f.id === 'clickable-div'), 'Error constructor strings must produce 0 clickable-div false positives');
 assert(lintUI(`const hint = "new Error(";\nexport default <div onClick={go}>Go</div>;`).findings.some(f => f.id === 'clickable-div'), 'Quoted "new Error(" string must never hide a subsequent floor finding');
+assert(lintUI(`const a = "/*";\nexport default <div onClick={go}>Go</div>;\nconst b = "*/";`).findings.some(f => f.id === 'clickable-div'), 'Quoted "/*" and "*/" strings must never swallow JSX floor findings between them');
 
 const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
 const angularLint = lintUI(angularRouterHtml, { stack: 'web' });
@@ -717,42 +718,21 @@ try {
 const leakMatches = [];
 const binaryExts = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.ttf', '.eot', '.zip', '.tar', '.gz', '.mp4', '.webm', '.mov']);
 let scannedTextFiles = 0;
-function decodeTrackedText(rawBuf) {
-    if (rawBuf.length >= 2 && rawBuf[0] === 0xff && rawBuf[1] === 0xfe) {
-        return rawBuf.subarray(2).toString('utf16le');
-    }
-    if (rawBuf.length >= 2 && rawBuf[0] === 0xfe && rawBuf[1] === 0xff) {
-        const swapped = Buffer.from(rawBuf.subarray(2));
+function decodeTrackedCandidates(rawBuf) {
+    const views = [rawBuf.toString('utf8')];
+    if (rawBuf.length >= 2) {
+        const leSlice = (rawBuf[0] === 0xff && rawBuf[1] === 0xfe) ? rawBuf.subarray(2) : rawBuf;
+        views.push(leSlice.toString('utf16le'));
+        const beSlice = (rawBuf[0] === 0xfe && rawBuf[1] === 0xff) ? rawBuf.subarray(2) : rawBuf;
+        const swapped = Buffer.from(beSlice);
         for (let i = 0; i + 1 < swapped.length; i += 2) {
             const tmp = swapped[i];
             swapped[i] = swapped[i + 1];
             swapped[i + 1] = tmp;
         }
-        return swapped.toString('utf16le');
+        views.push(swapped.toString('utf16le'));
     }
-    const sample = rawBuf.subarray(0, 8192);
-    if (sample.includes(0)) {
-        // Detect BOM-less UTF-16LE/BE text (even/odd zero-byte cadence) instead of misclassifying as binary
-        let evenZeros = 0, oddZeros = 0;
-        for (let i = 0; i < sample.length; i++) {
-            if (sample[i] === 0) (i % 2 === 0 ? evenZeros++ : oddZeros++);
-        }
-        const pairs = Math.max(1, Math.floor(sample.length / 2));
-        if (oddZeros / pairs > 0.3 && evenZeros / pairs < 0.05) {
-            return rawBuf.toString('utf16le');
-        }
-        if (evenZeros / pairs > 0.3 && oddZeros / pairs < 0.05) {
-            const swapped = Buffer.from(rawBuf);
-            for (let i = 0; i + 1 < swapped.length; i += 2) {
-                const tmp = swapped[i];
-                swapped[i] = swapped[i + 1];
-                swapped[i + 1] = tmp;
-            }
-            return swapped.toString('utf16le');
-        }
-        return null; // genuine binary
-    }
-    return rawBuf.toString('utf8');
+    return views;
 }
 
 for (const entry of trackedEntries) {
@@ -760,15 +740,16 @@ for (const entry of trackedEntries) {
     if (binaryExts.has(ext)) continue;
     assert(fs.existsSync(entry.full), `Tracked file missing from working tree: ${entry.rel}`);
     if (fs.statSync(entry.full).isDirectory()) continue;
-    const decoded = decodeTrackedText(fs.readFileSync(entry.full));
-    if (decoded === null) continue;
+    const rawBuf = fs.readFileSync(entry.full);
     scannedTextFiles++;
-    const lines = decoded.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-        const lowerLine = lines[i].toLowerCase();
-        for (const term of FORBIDDEN_IDENTIFIERS) {
-            if (lowerLine.includes(term)) {
-                leakMatches.push(`${entry.rel}:${i + 1} matched forbidden token [${term.slice(0, 2)}***${term.slice(-2)}]`);
+    for (const decoded of decodeTrackedCandidates(rawBuf)) {
+        const lines = decoded.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+            const lowerLine = lines[i].toLowerCase();
+            for (const term of FORBIDDEN_IDENTIFIERS) {
+                if (lowerLine.includes(term)) {
+                    leakMatches.push(`${entry.rel}:${i + 1} matched forbidden token [${term.slice(0, 2)}***${term.slice(-2)}]`);
+                }
             }
         }
     }

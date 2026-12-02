@@ -87,45 +87,91 @@ function stripBalancedCalls(raw, headRegex) {
 }
 
 /**
- * Strip HTML, JSX, CSS, and JS/C-style single-line (including trailing `//`) comments
- * while preserving URLs (`https://`), string literals, and `SYSTEM // 20xx` visual tells.
+ * Single-pass quote-aware comment stripper: strips HTML, JSX, C-style block,
+ * and single-line comments while never matching comment delimiters inside
+ * string literals, URI schemes (https://), or fabricated aesthetic tells (SYSTEM // 20xx).
  */
 export function stripCommentsOnly(raw = '') {
-    let s = String(raw || '');
-    s = s.replace(/<!--[\s\S]*?-->/g, ' ');
-    s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
-    s = s.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    const s = String(raw || '');
+    let out = '';
+    let i = 0;
+    let quote = null;
 
-    const lines = s.split('\n');
-    const cleanedLines = lines.map(line => {
-        let quote = null;
-        for (let i = 0; i < line.length - 1; i++) {
-            const ch = line[i];
-            if (quote) {
-                if (ch === '\\') {
-                    i++;
-                    continue;
-                }
-                if (ch === quote) quote = null;
+    while (i < s.length) {
+        const ch = s[i];
+        const next = i + 1 < s.length ? s[i + 1] : '';
+
+        if (quote) {
+            if (ch === '\\' && i + 1 < s.length) {
+                out += s.slice(i, i + 2);
+                i += 2;
                 continue;
             }
-            if (ch === '"' || ch === "'" || ch === '`') {
-                quote = ch;
+            if (ch === quote) quote = null;
+            out += ch;
+            i++;
+            continue;
+        }
+
+        if (ch === '"' || ch === "'" || ch === '`') {
+            quote = ch;
+            out += ch;
+            i++;
+            continue;
+        }
+
+        // HTML comment <!-- ... -->
+        if (ch === '<' && s.startsWith('<!--', i)) {
+            const end = s.indexOf('-->', i + 4);
+            if (end !== -1) {
+                out += ' ';
+                i = end + 3;
                 continue;
-            }
-            if (ch === '/' && line[i + 1] === '/') {
-                // Keep URI schemes like http://, https://, file://
-                if (i > 0 && line[i - 1] === ':') continue;
-                // Keep fabricated aesthetic timestamp tells like "SYSTEM // 2025" inside HTML prose
-                const before = line.slice(0, i);
-                const after = line.slice(i + 2);
-                if (/\bSYSTEM\s*$/i.test(before) && /^\s*20\d\d\b/.test(after)) continue;
-                return before;
             }
         }
-        return line;
-    });
-    return cleanedLines.join('\n');
+
+        // JSX comment {/* ... */}
+        if (ch === '{' && s.startsWith('{/*', i)) {
+            const end = s.indexOf('*/}', i + 3);
+            if (end !== -1) {
+                out += ' ';
+                i = end + 3;
+                continue;
+            }
+        }
+
+        // C/JS/CSS block comment /* ... */
+        if (ch === '/' && next === '*') {
+            const end = s.indexOf('*/', i + 2);
+            if (end !== -1) {
+                out += ' ';
+                i = end + 2;
+                continue;
+            }
+        }
+
+        // Single-line comment // ... (excluding URI schemes and SYSTEM // 20xx prose tells)
+        if (ch === '/' && next === '/') {
+            const isUriScheme = i > 0 && s[i - 1] === ':';
+            if (!isUriScheme) {
+                const lineStart = s.lastIndexOf('\n', i - 1) + 1;
+                const before = s.slice(lineStart, i);
+                const lineEnd = s.indexOf('\n', i + 2);
+                const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
+                const isSystemTimestamp = /\bSYSTEM\s*$/i.test(before) && /^\s*20\d\d\b/.test(after);
+                if (!isSystemTimestamp) {
+                    if (lineEnd === -1) break;
+                    out += '\n';
+                    i = lineEnd + 1;
+                    continue;
+                }
+            }
+        }
+
+        out += ch;
+        i++;
+    }
+    return out;
 }
 
 const ERROR_AND_LOG_CALL_RE = /\b(?:throw\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)|new\s+[A-Za-z0-9_.]*(?:Error|Exception)|(?:Timber|Log|logger|console)\.[a-zA-Z]+)\s*\(/g;
@@ -1371,25 +1417,30 @@ export function loadWaivers(baseDir = process.cwd(), explicitWaivers = null) {
 }
 
 /**
- * Parse inline ignore comments with author-supplied justification reason (>= 12 chars):
+ * Parse inline ignore comments with author-supplied justification reason (>= 12 chars),
+ * preserving every individual directive line so repeated same-file directives are counted separately:
  *   <!-- vibe-disable rule1, rule2 : Reason explaining why this exception holds -->
  *   /* vibe-disable rule1 -- Reason explaining why this exception holds *\/
  *   // vibe-disable-next-line rule1 | Reason explaining why this exception holds
  */
 function extractInlineIgnores(content) {
     const ignored = new Map();
+    const lines = String(content || '').split('\n');
     const regex = /(?:vibe-disable)(?:-line|-next-line)?\s+([^\n]*?)(?:-->|\*\/|$)/gi;
-    let match;
-    while ((match = regex.exec(content)) !== null) {
-        const body = (match[1] || '').trim();
-        if (!body) continue;
-        const sepIdx = body.search(/\s*(?::|--|\|)\s*/);
-        const rulePart = sepIdx === -1 ? body : body.slice(0, sepIdx);
-        const reason = sepIdx === -1 ? '' : body.slice(sepIdx).replace(/^\s*(?::|--|\|)\s*/, '').trim();
-        const tokens = rulePart.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-        for (const t of tokens) {
-            if (!ignored.has(t) || reason.length > (ignored.get(t) || '').length) {
-                ignored.set(t, reason);
+    for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+        const lineText = lines[lineIdx];
+        regex.lastIndex = 0;
+        let match;
+        while ((match = regex.exec(lineText)) !== null) {
+            const body = (match[1] || '').trim();
+            if (!body) continue;
+            const sepIdx = body.search(/\s*(?::|--|\|)\s*/);
+            const rulePart = sepIdx === -1 ? body : body.slice(0, sepIdx);
+            const reason = sepIdx === -1 ? '' : body.slice(sepIdx).replace(/^\s*(?::|--|\|)\s*/, '').trim();
+            const tokens = rulePart.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+            for (const t of tokens) {
+                if (!ignored.has(t)) ignored.set(t, []);
+                ignored.get(t).push({ reason, line: lineIdx + 1 });
             }
         }
     }
@@ -1439,8 +1490,9 @@ export function checkFile(filePathOrContent, options = {}) {
         waiverMap.set(ruleId, w);
     }
 
-    const wildcardIgnore = inlineIgnores.has('*') && activeOptions.allowWildcardIgnore !== false;
-    const wildcardReason = wildcardIgnore ? String(inlineIgnores.get('*') || '').trim() : '';
+    const wildcardEntries = activeOptions.allowWildcardIgnore !== false ? (inlineIgnores.get('*') || []) : [];
+    const wildcardIgnore = wildcardEntries.length > 0;
+    const validWildcardEntries = wildcardEntries.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
 
     const errors = [];
     const warnings = [];
@@ -1479,9 +1531,9 @@ export function checkFile(filePathOrContent, options = {}) {
         if (!rule.pattern.test(targetText)) continue;
 
         const idLower = (rule.id || '').toLowerCase();
-        const explicitInline = Boolean(rule.id && inlineIgnores.has(idLower));
-        const inlineReason = explicitInline ? (typeof inlineIgnores.get(idLower) === 'string' ? inlineIgnores.get(idLower).trim() : '') : wildcardReason;
-        const inlineIgnored = explicitInline || wildcardIgnore;
+        const explicitInlineEntries = rule.id ? (inlineIgnores.get(idLower) || []) : [];
+        const inlineEntries = explicitInlineEntries.length > 0 ? explicitInlineEntries : wildcardEntries;
+        const inlineIgnored = inlineEntries.length > 0;
         const recordWaiver = waiverMap.get(idLower);
 
         if (inlineIgnored || recordWaiver) {
@@ -1490,14 +1542,12 @@ export function checkFile(filePathOrContent, options = {}) {
                     rule: rule.id,
                     tier: 'floor',
                     code: 'E-v4-comprehensive-upgrade-002',
-                    reason: wildcardIgnore && !explicitInline && !recordWaiver
+                    reason: wildcardIgnore && explicitInlineEntries.length === 0 && !recordWaiver
                         ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
                         : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
                 });
-            } else {
-                const candidateReason = recordWaiver
-                    ? (typeof recordWaiver.reason === 'string' ? recordWaiver.reason.trim() : '')
-                    : inlineReason;
+            } else if (recordWaiver) {
+                const candidateReason = typeof recordWaiver.reason === 'string' ? recordWaiver.reason.trim() : '';
                 if (candidateReason.length < 12) {
                     rejectedWaivers.push({
                         rule: rule.id,
@@ -1510,9 +1560,31 @@ export function checkFile(filePathOrContent, options = {}) {
                         id: rule.id,
                         scope: rule.scope,
                         tier,
-                        source: recordWaiver ? 'project' : 'inline',
+                        source: 'project',
                         reason: candidateReason
                     });
+                    continue;
+                }
+            } else {
+                const validInline = inlineEntries.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
+                if (validInline.length === 0) {
+                    rejectedWaivers.push({
+                        rule: rule.id,
+                        tier,
+                        code: 'E-v4-comprehensive-upgrade-002',
+                        reason: 'Waiver rejected: justification reason must be a string of at least 12 characters describing why this exception holds.'
+                    });
+                } else {
+                    for (const entry of validInline) {
+                        waived.push({
+                            id: rule.id,
+                            scope: rule.scope,
+                            tier,
+                            source: 'inline',
+                            line: entry.line,
+                            reason: entry.reason.trim()
+                        });
+                    }
                     continue;
                 }
             }
@@ -1533,21 +1605,31 @@ export function checkFile(filePathOrContent, options = {}) {
         }
     }
 
-    if (waived.length > 5) {
-        warnings.push(`⚠️ WARN [too-many-waivers]: ${waived.length} active waivers (>5). Document intentional style choices in DESIGN.md or fix the underlying defects.`);
-    }
-
-    // Editorial em-dash saturation check (CSS --vars and HTML comments excluded)
+    // Editorial em-dash saturation check (CSS --vars and HTML comments excluded) — runs before too-many-waivers count
     if (scope === 'all' || scope === 'copy') {
         const emDashCount = countProseEmDashes(content);
-        const emDashInlineReason = inlineIgnores.get('em-dash-overuse');
-        const emDashInlineValid = (inlineIgnores.has('em-dash-overuse') && typeof emDashInlineReason === 'string' && emDashInlineReason.trim().length >= 12)
-            || (wildcardIgnore && wildcardReason.length >= 12);
-        const emDashWaiverReason = waiverMap.get('em-dash-overuse')?.reason;
-        const emDashWaiverValid = waiverMap.has('em-dash-overuse') && typeof emDashWaiverReason === 'string' && emDashWaiverReason.trim().length >= 12;
-        if (emDashCount >= 12 && !emDashInlineValid && !emDashWaiverValid) {
-            warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
+        if (emDashCount >= 12) {
+            const emDashWaiver = waiverMap.get('em-dash-overuse');
+            const emDashWaiverReason = typeof emDashWaiver?.reason === 'string' ? emDashWaiver.reason.trim() : '';
+            const emDashInlineEntries = inlineIgnores.get('em-dash-overuse') || [];
+            const validEmDashInline = emDashInlineEntries.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
+
+            if (emDashWaiver && emDashWaiverReason.length >= 12) {
+                waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'project', reason: emDashWaiverReason });
+            } else if (validEmDashInline.length > 0) {
+                for (const entry of validEmDashInline) {
+                    waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: entry.line, reason: entry.reason.trim() });
+                }
+            } else if (validWildcardEntries.length > 0) {
+                waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: validWildcardEntries[0].line, reason: validWildcardEntries[0].reason.trim() });
+            } else {
+                warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
+            }
         }
+    }
+
+    if (waived.length > 5) {
+        warnings.push(`⚠️ WARN [too-many-waivers]: ${waived.length} active waivers (>5). Document intentional style choices in DESIGN.md or fix the underlying defects.`);
     }
 
     if (!stack || stack === 'web' || stack === 'all') {
