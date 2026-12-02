@@ -152,16 +152,13 @@ export function stripCommentsOnly(raw = '') {
                 const before = s.slice(lineStart, i);
                 const lineEnd = s.indexOf('\n', i + 2);
                 const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
-                const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
                 const openStack = [];
                 const tagRe = /<(\/?)([a-zA-Z][\w:-]*)(?:\s+[^<>]*?)?(\/?)>/g;
                 let tm;
                 while ((tm = tagRe.exec(before)) !== null) {
                     const isClose = tm[1] === '/';
-                    const rawTag = tm[2];
-                    const isJsxComponent = /^[A-Z]/.test(rawTag);
-                    const tagName = isJsxComponent ? rawTag : rawTag.toLowerCase();
-                    const isSelfClose = tm[3] === '/' || (!isJsxComponent && voidTags.has(tagName));
+                    const tagName = tm[2].toLowerCase();
+                    const isSelfClose = tm[3] === '/';
                     if (isClose) {
                         const idx = openStack.lastIndexOf(tagName);
                         if (idx !== -1) openStack.splice(idx);
@@ -171,8 +168,7 @@ export function stripCommentsOnly(raw = '') {
                 }
                 const inHtmlTextNode = openStack.some(t => {
                     const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    const flags = /^[A-Z]/.test(t) ? '' : 'i';
-                    return new RegExp(`<\\/${escaped}\\s*>`, flags).test(after);
+                    return new RegExp(`<\\/${escaped}\\s*>`, 'i').test(after);
                 });
                 if (!inHtmlTextNode) {
                     if (lineEnd === -1) break;
