@@ -143,16 +143,16 @@ export function stripCommentsOnly(raw = '') {
             }
         }
 
-        // Single-line comment // ... (excluding URI schemes and SYSTEM // 20xx prose tells)
+        // Single-line comment // ... only at line start or after code delimiter (; { } ( ) , = [ ]),
+        // never inside HTML text nodes like "<p>A // B</p>" or URI schemes like "https://"
         if (ch === '/' && next === '/') {
             const isUriScheme = i > 0 && s[i - 1] === ':';
             if (!isUriScheme) {
                 const lineStart = s.lastIndexOf('\n', i - 1) + 1;
                 const before = s.slice(lineStart, i);
-                const lineEnd = s.indexOf('\n', i + 2);
-                const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
-                const isSystemTimestamp = /\bSYSTEM\s*$/i.test(before) && /^\s*20\d\d\b/.test(after);
-                if (!isSystemTimestamp) {
+                const isCodeCommentPos = /^\s*$/.test(before) || /[;{}(),=\[\]]\s*$/.test(before);
+                if (isCodeCommentPos) {
+                    const lineEnd = s.indexOf('\n', i + 2);
                     if (lineEnd === -1) break;
                     out += '\n';
                     i = lineEnd + 1;
@@ -169,15 +169,20 @@ export function stripCommentsOnly(raw = '') {
 
 const ERROR_AND_LOG_CALL_RE = /\b(?:throw\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)|new\s+[A-Za-z0-9_.]*(?:Error|Exception)|(?:Timber|Log|logger|console)\.[a-zA-Z]+)\s*\(/g;
 
+const preserveLineCount = (m) => {
+    const nl = (m.match(/\n/g) || []).length;
+    return nl > 0 ? '\n'.repeat(nl) : ' ';
+};
+
 /**
  * Strip comments, CSS custom properties, and non-UI diagnostic/error-throw strings
- * so prose/copy/em-dash rules never fire false positives on code syntax or error constructors.
+ * while preserving line count so prose/copy rules keep exact line numbers.
  */
 export function stripCodeNoiseForProse(raw = '') {
     let s = stripCommentsOnly(raw);
-    // Remove <style> and <script> blocks for prose scanning
-    s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
-    s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+    // Remove <style> and <script> blocks for prose scanning (preserving line numbers)
+    s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, preserveLineCount);
+    s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, preserveLineCount);
     // Remove JS/TS/Kotlin/Java/Swift/Dart error constructors & logger statements (parenthesis/quote aware)
     s = stripBalancedCalls(s, ERROR_AND_LOG_CALL_RE);
     // Remove CSS custom property tokens like --space-4 or var(--color-primary)
@@ -1661,23 +1666,26 @@ export function checkFile(filePathOrContent, options = {}) {
         }
     }
 
-    // Editorial em-dash saturation check (CSS --vars and HTML comments excluded) — runs before too-many-waivers count
+    // Editorial em-dash saturation check (file-level metric; only file-scoped directives or project waivers apply)
     if (scope === 'all' || scope === 'copy') {
         const emDashCount = countProseEmDashes(content);
         if (emDashCount >= 12) {
             const emDashWaiver = waiverMap.get('em-dash-overuse');
             const emDashWaiverReason = typeof emDashWaiver?.reason === 'string' ? emDashWaiver.reason.trim() : '';
-            const emDashInlineEntries = inlineIgnores.get('em-dash-overuse') || [];
-            const validEmDashInline = emDashInlineEntries.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
+            const fileScopedInline = [
+                ...(inlineIgnores.get('em-dash-overuse') || []),
+                ...wildcardEntries
+            ].filter(e => e.scopeType === 'file');
+            const validFileInline = fileScopedInline.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
 
             if (emDashWaiver && emDashWaiverReason.length >= 12) {
                 waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'project', reason: emDashWaiverReason });
-            } else if (validEmDashInline.length > 0) {
-                for (const entry of validEmDashInline) {
-                    waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: entry.line, reason: entry.reason.trim() });
-                }
-            } else if (validWildcardEntries.length > 0) {
-                for (const entry of validWildcardEntries) {
+            } else if (validFileInline.length > 0) {
+                const seenEm = new Set();
+                for (const entry of validFileInline) {
+                    const key = `${entry.line}::${entry.reason}`;
+                    if (seenEm.has(key)) continue;
+                    seenEm.add(key);
                     waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: entry.line, reason: entry.reason.trim() });
                 }
             } else {
