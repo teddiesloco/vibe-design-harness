@@ -73,7 +73,7 @@ export const COMPONENTS = {
                     col: "col-span-1 md:col-span-1 lg:col-span-4"
                 },
                 {
-                    title: "24 Design Commands & Treatment",
+                    title: "28 Design Commands & Treatment",
                     desc: "Structured review, triage, project chart, visit follow-up, and 4 Surface Modes exposed over CLI and 27 MCP tools.",
                     tag: "CRAFT FLOOR",
                     meta: "MCP READY",
@@ -127,7 +127,7 @@ export const COMPONENTS = {
                     price: "$29",
                     period: "/month",
                     desc: "For product teams shipping web apps, dashboards, and mobile apps.",
-                    features: ["10 Web + 9 Mobile App Faces", "Treatment Workflow & Project Chart", "24 Design Commands + 4 Surface Modes", "PRODUCT.md + DESIGN.md + SITE.md", "Live Playwright & Alignment Lens"],
+                    features: ["10 Web + 9 Mobile App Faces", "Treatment Workflow & Project Chart", "28 Design Commands + 4 Surface Modes", "PRODUCT.md + DESIGN.md + SITE.md", "Live Playwright & Alignment Lens"],
                     cta: "Upgrade to Pro",
                     featured: true
                 },

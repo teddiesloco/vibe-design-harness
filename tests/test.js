@@ -2,6 +2,7 @@ import assert from 'assert';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 import {
     lintUI,
@@ -128,9 +129,9 @@ const copyOnlyLint = lintUI(agsTasteSlop, { scope: 'copy' });
 assert.strictEqual(copyOnlyLint.passed, false);
 assert(copyOnlyLint.violation_count >= 2, 'Copy scope must catch buzzword + theater/aphorism');
 
-const ignoredHtml = '<!-- vibe-disable generic-purple-gradient, weak-gray-backdrop, harsh-multi-gradient --><div class="from-purple-600 to-blue-600 bg-gray-800 font-sans">Clean</div>';
+const ignoredHtml = '<!-- vibe-disable generic-purple-gradient, weak-gray-backdrop, harsh-multi-gradient : Approved campaign showcase banner locked by brief --><div class="from-purple-600 to-blue-600 bg-gray-800 font-sans">Clean</div>';
 const ignoredLint = lintUI(ignoredHtml);
-assert.strictEqual(ignoredLint.passed, true, 'Inline vibe-disable comment must suppress reflex rules');
+assert.strictEqual(ignoredLint.passed, true, 'Inline vibe-disable with >=12-char reason must suppress reflex rules');
 console.log(`✅ Suite 2 Passed: ${rules.length} Tiered Rules, Scoped Detection, and Inline Reflex Ignores verified.`);
 
 // ============================================================================
@@ -335,9 +336,13 @@ assert.strictEqual(waiverAttempt.passed, false, 'Floor violation must remain act
 assert(waiverAttempt.rejectedWaivers.some(w => w.rule === 'clickable-div' && w.code === 'E-v4-comprehensive-upgrade-002'), 'Floor waiver must be rejected with E-v4-comprehensive-upgrade-002');
 assert(waiverAttempt.waived.some(w => w.id === 'transition-all'), 'Valid Reflex waiver (>=12 chars) must be accepted');
 
-const wildcardFloorAttempt = lintUI('<!-- vibe-disable * --><img src="photo.jpg">');
-assert.strictEqual(wildcardFloorAttempt.passed, false, 'Wildcard vibe-disable * must never bypass a floor finding');
+const wildcardFloorAttempt = lintUI('<!-- vibe-disable * : Attempting wildcard floor override --><img src="photo.jpg">', { allowFloorOverride: true });
+assert.strictEqual(wildcardFloorAttempt.passed, false, 'Wildcard vibe-disable * must never bypass a floor finding even if allowFloorOverride is passed');
 assert(wildcardFloorAttempt.rejectedWaivers.some(w => w.rule === 'img-no-alt' && w.code === 'E-v4-comprehensive-upgrade-002'), 'Wildcard floor bypass must be rejected with E-v4-comprehensive-upgrade-002');
+
+const inlineNoReasonAttempt = lintUI('<!-- vibe-disable transition-all --><div class="bg-zinc-950 font-sans transition-all">Box</div>');
+assert.strictEqual(inlineNoReasonAttempt.passed, false, 'Inline vibe-disable without >=12-char reason must be rejected');
+assert(inlineNoReasonAttempt.rejectedWaivers.some(w => w.rule === 'transition-all' && w.code === 'E-v4-comprehensive-upgrade-002'));
 
 const shortWaiverAttempt = lintUI('<div class="bg-zinc-950 font-sans transition-all">Box</div>', {
     waivers: [{ rule: 'transition-all', reason: 'too short' }]
@@ -345,7 +350,7 @@ const shortWaiverAttempt = lintUI('<div class="bg-zinc-950 font-sans transition-
 assert.strictEqual(shortWaiverAttempt.passed, false, 'Short waiver reason (<12 chars) must be rejected');
 assert(shortWaiverAttempt.rejectedWaivers.some(w => w.code === 'E-v4-comprehensive-upgrade-002'));
 
-// >5 waivers warning
+// >5 waivers warning (both explicit and wildcard)
 const manySlopHtml = `
 <div class="bg-gray-800 from-purple-600 to-blue-600 animate-bounce transition-all font-[Syne] rounded-xl border-l-4">
   <button class="rounded-full px-12 py-3">Unleash</button>
@@ -362,20 +367,25 @@ const manyWaivers = lintUI(manySlopHtml, {
 });
 assert(manyWaivers.warnings.some(w => w.includes('too-many-waivers')), 'More than 5 active waivers must emit too-many-waivers warning');
 
+const wildcardManyWaivers = lintUI(`<!-- vibe-disable * : Frozen legacy partner embed awaiting rewrite -->\n${manySlopHtml}`);
+assert(wildcardManyWaivers.warnings.some(w => w.includes('too-many-waivers')), 'Wildcard waiving >5 rules must also emit too-many-waivers warning');
+
 // Zero-Noise Lexical Accuracy
 const cssVars25 = Array.from({ length: 25 }, (_, i) => `  --space-${i + 1}: ${(i + 1) * 4}px;`).join('\n');
-const cleanCssHtml = `<!-- Layout header comment -->\n<style>:root {\n${cssVars25}\n}</style>\n<main class="bg-zinc-950 font-sans"><p>Clean copy with zero em-dashes.</p></main>`;
+const cleanCssHtml = `<!-- Layout header comment: <div onClick="legacy()">ignored</div> -->\n<style>:root {\n${cssVars25}\n}</style>\n<main class="bg-zinc-950 font-sans"><p>Clean copy with zero em-dashes.</p></main>`;
 assert.strictEqual(countProseEmDashes(cleanCssHtml), 0, '25 CSS --vars and HTML comments must count as 0 prose em-dashes');
 const cleanCssLint = lintUI(cleanCssHtml);
 assert(!cleanCssLint.warnings.some(w => w.includes('em-dash-overuse')), 'CSS custom properties must not trigger em-dash-overuse');
+assert(!cleanCssLint.findings.some(f => f.id === 'clickable-div'), 'Commented-out clickable div must produce 0 clickable-div false positives');
 
 const kotlinThrowCode = `
 fun validateOrder(id: String) {
     Timber.e("Oops! Something went wrong parsing order $id")
-    if (id.isEmpty()) throw IllegalStateException("Oops! Something went wrong")
+    if (id.isEmpty()) throw IllegalStateException("Oops! Something went wrong — Unleash Trusted by 10,000+ teams")
 }`;
 const kotlinThrowLint = lintUI(kotlinThrowCode, { stack: 'android' });
 assert(!kotlinThrowLint.findings.some(f => f.id === 'oops-error'), 'Kotlin throw/Timber.e logs must produce 0 oops-error false positives');
+assert(!kotlinThrowLint.findings.some(f => f.id === 'marketing-buzzword' || f.id === 'unverified-claim'), 'Error-constructor strings must produce 0 prose false positives');
 
 const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
 const angularLint = lintUI(angularRouterHtml, { stack: 'web' });
@@ -497,15 +507,22 @@ assert.strictEqual(getAntiSlopReference('treatment').found, true);
 
 const tmpTreatDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vdh-treat-'));
 try {
-    // 1. Healthy screen
+    // 1. Healthy screen (0 findings -> all axes 5, floor 0 => healthy)
     const pagePath = path.join(tmpTreatDir, 'index.html');
     fs.writeFileSync(pagePath, scaffoldLandingPage({ theme: 'linear', framework: 'html' }).html, 'utf-8');
     const healthyDiag = diagnoseUIProject(tmpTreatDir);
     assert.strictEqual(healthyDiag.triage, 'healthy', `Expected healthy triage, got ${healthyDiag.triage}`);
 
-    // 2. Light screen (1 reflex issue)
+    // 1b. BR-003 check: single minor reflex (all 5 axes >= 4 and 0 floor findings => healthy)
     fs.writeFileSync(pagePath, '<main class="bg-zinc-950 font-sans transition-all"><button type="button" class="px-4 py-2 rounded-lg bg-white text-zinc-950">Save</button></main>', 'utf-8');
+    const minorDiag = diagnoseUIProject(tmpTreatDir);
+    assert(Object.values(minorDiag.scores).every(s => s >= 4) && minorDiag.summary.floor === 0);
+    assert.strictEqual(minorDiag.triage, 'healthy', 'BR-003: screen with all 5 axes >= 4 and 0 floor findings must return healthy');
+
+    // 2. Light screen (2 reflex motion issues -> motion_states = 3, floor = 0 => light)
+    fs.writeFileSync(pagePath, '<main class="bg-zinc-950 font-sans transition-all animate-bounce"><button type="button" class="px-4 py-2 rounded-lg bg-white text-zinc-950">Save</button></main>', 'utf-8');
     const lightDiag = diagnoseUIProject(tmpTreatDir);
+    assert.strictEqual(lightDiag.scores.motion_states, 3);
     assert.strictEqual(lightDiag.triage, 'light', `Expected light triage, got ${lightDiag.triage}`);
 
     // 3. Heavy screen (multiple floor defects)
@@ -560,8 +577,8 @@ assert.strictEqual(prePass.passed, true);
 const preFail = evaluatePreEmitCritique({ philosophy: 4, hierarchy: 2, execution: 4, specificity: 4, restraint: 4, variety: 4 });
 assert.strictEqual(preFail.passed, false);
 assert(preFail.failingAxes.includes('hierarchy'));
-const preDecimalFail = evaluatePreEmitCritique({ philosophy: 2.9, hierarchy: 4, execution: 4, specificity: 4, restraint: 4, variety: 4 });
-assert.strictEqual(preDecimalFail.passed, false, 'Decimal axis score below 3 (2.9) must fail before rounding');
+const preDecimalFail = evaluatePreEmitCritique({ philosophy: 2.999, hierarchy: 4, execution: 4, specificity: 4, restraint: 4, variety: 4 });
+assert.strictEqual(preDecimalFail.passed, false, 'Decimal axis score below 3 (2.999) must fail without rounding up');
 assert(preDecimalFail.failingAxes.includes('philosophy'));
 
 let err005Caught = false;
@@ -659,7 +676,7 @@ const FORBIDDEN_IDENTIFIERS = [
     ['ui-ux', '-pro-max'].join('')
 ];
 
-const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let trackedFiles = [];
 try {
     trackedFiles = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' })
@@ -680,13 +697,17 @@ try {
 }
 
 const leakMatches = [];
-const textExts = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.json', '.md', '.html', '.css', '.scss', '.yml', '.yaml', '.txt', '.sh']);
+const binaryExts = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.ttf', '.eot', '.zip', '.tar', '.gz', '.mp4', '.webm', '.mov']);
+let scannedTextFiles = 0;
 for (const rel of trackedFiles) {
     const ext = path.extname(rel).toLowerCase();
-    if (ext && !textExts.has(ext)) continue;
+    if (binaryExts.has(ext)) continue;
     const full = path.join(repoRoot, rel);
     if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) continue;
-    const lines = fs.readFileSync(full, 'utf8').split('\n');
+    const rawBuf = fs.readFileSync(full);
+    if (rawBuf.subarray(0, 8192).includes(0)) continue;
+    scannedTextFiles++;
+    const lines = rawBuf.toString('utf8').split('\n');
     for (let i = 0; i < lines.length; i++) {
         const lowerLine = lines[i].toLowerCase();
         for (const term of FORBIDDEN_IDENTIFIERS) {
@@ -701,6 +722,6 @@ assert.strictEqual(
     0,
     `E-v4-comprehensive-upgrade-007: Cleanroom leak detected in tracked files:\n${leakMatches.join('\n')}`
 );
-console.log(`✅ Suite 14 Passed: 0 cleanroom leaks across ${trackedFiles.length} tracked repository files.`);
+console.log(`✅ Suite 14 Passed: 0 cleanroom leaks across ${scannedTextFiles}/${trackedFiles.length} tracked text repository files.`);
 
 console.log('\n🎉 ALL 14 UNIFIED UI/UX TEST SUITES PASSED (100% Zero Defect — v4.0.0 Ready).\n');

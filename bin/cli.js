@@ -58,6 +58,7 @@ import {
 } from '../index.js';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 
 const args = process.argv.slice(2);
@@ -717,7 +718,7 @@ async function main() {
             console.error('Usage: npx vibe-design-harness verify-interactive <url|file|dir> [--json] [--require-browser]');
             process.exit(1);
         }
-        const scriptPath = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../scripts/verify-interactive.mjs');
+        const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/verify-interactive.mjs');
         const proc = spawnSync(process.execPath, [scriptPath, ...args.slice(1)], { stdio: 'inherit' });
         process.exit(proc.status ?? 0);
     }

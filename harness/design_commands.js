@@ -2,7 +2,7 @@
  * VibeDesign-Harness Post-Processing, Surface Modes & Design Commands Engine (v4.0.0)
  *
  * Provides:
- *  - 24 Unified Design Commands (12 core v3.2.0 commands + 12 v4.0.0 workflow, architecture & remediation commands)
+ *  - 28 Unified Design Commands (12 core v3.2.0 commands + 16 v4.0.0 workflow, architecture & remediation commands)
  *  - 4 Surface Modes (`persuade`, `experience`, `operate`, `read`) scaling ambition vs. precision
  *  - Pre-Emit 6-Axis Critique Gate (`evaluatePreEmitCritique`)
  *  - 9 Taste House Rules & Business Kind Classifier (`classifySurfaceKind`)
@@ -133,7 +133,7 @@ export function evaluatePreEmitCritique(scores = {}, notes = {}) {
     for (const axis of axes) {
         const raw = scores[axis];
         const val = raw === undefined || raw === null || raw === '' ? NaN : Number(raw);
-        const clamped = Number.isFinite(val) ? Math.max(0, Math.min(5, Number(val.toFixed(2)))) : 0;
+        const clamped = Number.isFinite(val) ? Math.max(0, Math.min(5, val)) : 0;
         normalized[axis] = clamped;
         if (clamped < 3) failingAxes.push(axis);
     }
@@ -142,6 +142,7 @@ export function evaluatePreEmitCritique(scores = {}, notes = {}) {
     const weakestAxis = sorted[0];
     const average = Number((axes.reduce((s, a) => s + normalized[a], 0) / axes.length).toFixed(2));
     const passed = failingAxes.length === 0;
+    const fmt = (n) => Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
 
     return {
         passed,
@@ -151,12 +152,12 @@ export function evaluatePreEmitCritique(scores = {}, notes = {}) {
         weakestScore: normalized[weakestAxis],
         failingAxes,
         fixTaken: notes.fixTaken || (passed ? 'All 6 axes meet >=3 threshold.' : `Revise ${failingAxes.join(', ')} before writing UI code.`),
-        stamp: `/* VibeDesign pre-emit critique: P${normalized.philosophy} H${normalized.hierarchy} E${normalized.execution} S${normalized.specificity} R${normalized.restraint} V${normalized.variety} | weakest: ${weakestAxis} */`
+        stamp: `/* VibeDesign pre-emit critique: P${fmt(normalized.philosophy)} H${fmt(normalized.hierarchy)} E${fmt(normalized.execution)} S${fmt(normalized.specificity)} R${fmt(normalized.restraint)} V${fmt(normalized.variety)} | weakest: ${weakestAxis} */`
     };
 }
 
 // ============================================================================
-// 24 UNIFIED DESIGN COMMANDS
+// 28 UNIFIED DESIGN COMMANDS
 // ============================================================================
 
 export const DESIGN_COMMANDS = {

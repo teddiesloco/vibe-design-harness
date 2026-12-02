@@ -19,22 +19,30 @@ import fs from 'fs';
 import path from 'path';
 
 /**
+ * Strip HTML, JSX, CSS, and standalone single-line comments without eating inline prose (e.g. "SYSTEM // 2025").
+ */
+export function stripCommentsOnly(raw = '') {
+    let s = String(raw || '');
+    s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+    s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
+    s = s.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    s = s.replace(/^\s*\/\/[^\n]*/gm, ' ');
+    return s;
+}
+
+/**
  * Strip comments, CSS custom properties, and non-UI diagnostic/error-throw strings
- * so prose/copy/em-dash rules never fire false positives on code syntax.
+ * so prose/copy/em-dash rules never fire false positives on code syntax or error constructors.
  */
 export function stripCodeNoiseForProse(raw = '') {
-    let s = String(raw || '');
-    // Remove HTML comments
-    s = s.replace(/<!--[\s\S]*?-->/g, ' ');
-    // Remove JSX comments
-    s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
-    // Remove block CSS/JS comments
-    s = s.replace(/\/\*[\s\S]*?\*\//g, ' ');
-    // Remove standalone single-line comments (without eating HTML prose like "SYSTEM // 2025")
-    s = s.replace(/^\s*\/\/[^\n]*/gm, ' ');
+    let s = stripCommentsOnly(raw);
     // Remove <style> and <script> blocks for prose scanning
     s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
     s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+    // Remove JS/TS/Kotlin/Java/Swift/Dart error constructors & logger statements
+    s = s.replace(/\bthrow\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
+    s = s.replace(/\bnew\s+[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
+    s = s.replace(/\b(?:Timber|Log|logger|console)\.[a-zA-Z]+\s*\([^)]*\)/g, ' ');
     // Remove CSS custom property tokens like --space-4 or var(--color-primary)
     s = s.replace(/--[a-zA-Z0-9_-]+/g, ' ');
     return s;
@@ -45,12 +53,10 @@ export function stripCodeNoiseForProse(raw = '') {
  * before running user-facing error copy rules like oops-error.
  */
 export function stripErrorThrowAndLogNoise(raw = '') {
-    let s = String(raw || '');
-    s = s.replace(/<!--[\s\S]*?-->/g, ' ');
-    s = s.replace(/\/\*[\s\S]*?\*\//g, ' ');
-    s = s.replace(/^\s*\/\/[^\n]*/gm, ' ');
-    // Remove JS/TS/Kotlin/Java/Swift/Dart throw & logger statements on a single line
+    let s = stripCommentsOnly(raw);
+    // Remove JS/TS/Kotlin/Java/Swift/Dart throw, error constructors & logger statements on a single line
     s = s.replace(/\bthrow\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
+    s = s.replace(/\bnew\s+[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
     s = s.replace(/\b(?:Timber|Log|logger|console)\.[a-zA-Z]+\s*\([^)]*\)/g, ' ');
     return s;
 }
@@ -1271,15 +1277,27 @@ export function loadWaivers(baseDir = process.cwd(), explicitWaivers = null) {
 }
 
 /**
- * Parse inline ignore comments: <!-- vibe-disable rule1, rule2 -->
+ * Parse inline ignore comments with author-supplied justification reason (>= 12 chars):
+ *   <!-- vibe-disable rule1, rule2 : Reason explaining why this exception holds -->
+ *   /* vibe-disable rule1 -- Reason explaining why this exception holds *\/
+ *   // vibe-disable-next-line rule1 | Reason explaining why this exception holds
  */
 function extractInlineIgnores(content) {
-    const ignored = new Set();
-    const regex = /(?:vibe-disable)(?:-line|-next-line)?\s+([a-z0-9_,\s*-]+?)(?:-->|\*\/|\n|$)/gi;
+    const ignored = new Map();
+    const regex = /(?:vibe-disable)(?:-line|-next-line)?\s+([^\n]*?)(?:-->|\*\/|$)/gi;
     let match;
     while ((match = regex.exec(content)) !== null) {
-        const tokens = match[1].split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-        tokens.forEach(t => ignored.add(t));
+        const body = (match[1] || '').trim();
+        if (!body) continue;
+        const sepIdx = body.search(/\s*(?::|--|\|)\s*/);
+        const rulePart = sepIdx === -1 ? body : body.slice(0, sepIdx);
+        const reason = sepIdx === -1 ? '' : body.slice(sepIdx).replace(/^\s*(?::|--|\|)\s*/, '').trim();
+        const tokens = rulePart.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+        for (const t of tokens) {
+            if (!ignored.has(t) || reason.length > (ignored.get(t) || '').length) {
+                ignored.set(t, reason);
+            }
+        }
     }
     return ignored;
 }
@@ -1328,6 +1346,7 @@ export function checkFile(filePathOrContent, options = {}) {
     }
 
     const wildcardIgnore = inlineIgnores.has('*') && activeOptions.allowWildcardIgnore !== false;
+    const wildcardReason = wildcardIgnore ? String(inlineIgnores.get('*') || '').trim() : '';
 
     const errors = [];
     const warnings = [];
@@ -1353,7 +1372,8 @@ export function checkFile(filePathOrContent, options = {}) {
         });
     }
 
-    // Precompute cleaned variants once for zero-noise prose & throw checks
+    // Precompute cleaned variants once for zero-noise comment, prose & throw checks
+    const commentStrippedContent = stripCommentsOnly(content);
     const proseContent = stripCodeNoiseForProse(content);
     const throwStrippedContent = stripErrorThrowAndLogNoise(content);
 
@@ -1363,39 +1383,46 @@ export function checkFile(filePathOrContent, options = {}) {
 
         const targetText = rule.proseOnly
             ? proseContent
-            : (rule.stripThrows ? throwStrippedContent : content);
+            : (rule.stripThrows ? throwStrippedContent : commentStrippedContent);
 
         if (!rule.pattern.test(targetText)) continue;
 
         const idLower = (rule.id || '').toLowerCase();
-        const inlineIgnored = Boolean((rule.id && inlineIgnores.has(idLower)) || wildcardIgnore);
+        const explicitInline = Boolean(rule.id && inlineIgnores.has(idLower));
+        const inlineReason = explicitInline ? String(inlineIgnores.get(idLower) || '').trim() : wildcardReason;
+        const inlineIgnored = explicitInline || wildcardIgnore;
         const recordWaiver = waiverMap.get(idLower);
 
         if (inlineIgnored || recordWaiver) {
-            if (tier === 'floor' && !activeOptions.allowFloorOverride) {
+            if (tier === 'floor') {
                 rejectedWaivers.push({
                     rule: rule.id,
                     tier: 'floor',
                     code: 'E-v4-comprehensive-upgrade-002',
-                    reason: wildcardIgnore && !(rule.id && inlineIgnores.has(idLower)) && !recordWaiver
+                    reason: wildcardIgnore && !explicitInline && !recordWaiver
                         ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
                         : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
                 });
-            } else if (recordWaiver && String(recordWaiver.reason || '').trim().length < 12) {
-                rejectedWaivers.push({
-                    rule: rule.id,
-                    tier,
-                    code: 'E-v4-comprehensive-upgrade-002',
-                    reason: 'Waiver rejected: justification reason must be at least 12 characters describing why this exception holds.'
-                });
             } else {
-                waived.push({
-                    id: rule.id,
-                    scope: rule.scope,
-                    tier,
-                    reason: recordWaiver ? recordWaiver.reason : (wildcardIgnore ? 'Inline wildcard vibe-disable * directive' : 'Inline vibe-disable directive')
-                });
-                continue;
+                const candidateReason = recordWaiver
+                    ? String(recordWaiver.reason || '').trim()
+                    : inlineReason;
+                if (candidateReason.length < 12) {
+                    rejectedWaivers.push({
+                        rule: rule.id,
+                        tier,
+                        code: 'E-v4-comprehensive-upgrade-002',
+                        reason: 'Waiver rejected: justification reason must be at least 12 characters describing why this exception holds.'
+                    });
+                } else {
+                    waived.push({
+                        id: rule.id,
+                        scope: rule.scope,
+                        tier,
+                        reason: candidateReason
+                    });
+                    continue;
+                }
             }
         }
 
@@ -1414,19 +1441,22 @@ export function checkFile(filePathOrContent, options = {}) {
         }
     }
 
-    if (waived.length > 5 && !wildcardIgnore) {
+    if (waived.length > 5) {
         warnings.push(`⚠️ WARN [too-many-waivers]: ${waived.length} active waivers (>5). Document intentional style choices in DESIGN.md or fix the underlying defects.`);
     }
 
     // Editorial em-dash saturation check (CSS --vars and HTML comments excluded)
-    if ((scope === 'all' || scope === 'copy') && !wildcardIgnore) {
+    if (scope === 'all' || scope === 'copy') {
         const emDashCount = countProseEmDashes(content);
-        if (emDashCount >= 12 && !inlineIgnores.has('em-dash-overuse') && !waiverMap.has('em-dash-overuse')) {
+        const emDashInlineValid = (inlineIgnores.has('em-dash-overuse') && String(inlineIgnores.get('em-dash-overuse') || '').trim().length >= 12)
+            || (wildcardIgnore && wildcardReason.length >= 12);
+        const emDashWaiverValid = waiverMap.has('em-dash-overuse') && String(waiverMap.get('em-dash-overuse')?.reason || '').trim().length >= 12;
+        if (emDashCount >= 12 && !emDashInlineValid && !emDashWaiverValid) {
             warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
         }
     }
 
-    if ((!stack || stack === 'web' || stack === 'all') && !wildcardIgnore) {
+    if (!stack || stack === 'web' || stack === 'all') {
         for (const { pattern, message } of REQUIRED_PATTERNS) {
             if (!pattern.test(content)) {
                 warnings.push(`⚠️ WARN: ${message}`);

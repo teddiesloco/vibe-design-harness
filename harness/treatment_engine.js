@@ -261,35 +261,27 @@ export function diagnoseUIProject(targetPath = process.cwd(), options = {}) {
     const scan = scanProjectUI(targetPath, options);
     const findings = scan.findings || [];
 
-    const countByScope = (scopes) => findings.filter(f => scopes.includes(f.scope)).length;
-    const countFloorByScope = (scopes) => findings.filter(f => f.tier === 'floor' && scopes.includes(f.scope)).length;
+    const countByTierAndScope = (scopes, tier) => findings.filter(f => f.tier === tier && scopes.includes(f.scope)).length;
 
-    const scoreAxis = (totalHits, floorHits) => {
-        const penalty = floorHits * 1.5 + Math.max(0, totalHits - floorHits) * 0.5;
-        return Math.max(1, Math.min(5, Math.round(5 - penalty)));
+    const scoreAxis = (scopes) => {
+        const floorHits = countByTierAndScope(scopes, 'floor');
+        const reflexHits = countByTierAndScope(scopes, 'reflex');
+        const advisoryHits = countByTierAndScope(scopes, 'advisory');
+        const penalty = floorHits * 2 + reflexHits * 1 + Math.floor(advisoryHits / 2);
+        return Math.max(1, Math.min(5, 5 - penalty));
     };
 
-    const taskPathHits = countByScope(['a11y', 'dashboard']);
-    const taskPathFloors = countFloorByScope(['a11y', 'dashboard']);
-    const truthHits = countByScope(['truth', 'copy']);
-    const truthFloors = countFloorByScope(['truth', 'copy']);
-    const platformHits = countByScope(['native', 'mobile']);
-    const platformFloors = countFloorByScope(['native', 'mobile']);
-    const visualHits = countByScope(['color', 'layout', 'type', 'slop', 'material', 'landing', 'design-system']);
-    const visualFloors = countFloorByScope(['color', 'layout', 'type', 'slop', 'material', 'landing', 'design-system']);
-    const motionHits = countByScope(['motion']);
-    const motionFloors = countFloorByScope(['motion']);
-
     const scores = {
-        task_path: scoreAxis(taskPathHits, taskPathFloors),
-        truthfulness: scoreAxis(truthHits, truthFloors),
-        platform_fit: scoreAxis(platformHits, platformFloors),
-        visual_craft: scoreAxis(visualHits, visualFloors),
-        motion_states: scoreAxis(motionHits, motionFloors)
+        task_path: scoreAxis(['a11y', 'dashboard']),
+        truthfulness: scoreAxis(['truth', 'copy']),
+        platform_fit: scoreAxis(['native', 'mobile']),
+        visual_craft: scoreAxis(['color', 'layout', 'type', 'slop', 'material', 'landing', 'design-system']),
+        motion_states: scoreAxis(['motion'])
     };
 
     const averageScore = Number((Object.values(scores).reduce((a, b) => a + b, 0) / 5).toFixed(2));
     const distinctSlopScopes = new Set(findings.filter(f => f.tier !== 'advisory').map(f => f.scope)).size;
+    const allAxesHealthy = Object.values(scores).every(s => s >= 4);
 
     let triage = 'healthy';
     if (
@@ -300,7 +292,10 @@ export function diagnoseUIProject(targetPath = process.cwd(), options = {}) {
         scan.summary.blocking >= 6
     ) {
         triage = 'heavy';
-    } else if (scan.summary.blocking > 0 || scan.summary.advisory >= 3) {
+    } else if (allAxesHealthy && scan.summary.floor === 0) {
+        // BR-v4-comprehensive-upgrade-003: all 5 axes >= 4 and 0 floor findings => healthy
+        triage = 'healthy';
+    } else {
         triage = 'light';
     }
 
