@@ -397,6 +397,9 @@ assert(!lintUI('const n = 1; // <div onClick="go()">').findings.some(f => f.id =
 assert(!lintUI(`throw new Error('<div onClick="go()">')`).findings.some(f => f.id === 'clickable-div'), 'Error constructor strings must produce 0 clickable-div false positives');
 assert(lintUI(`const hint = "new Error(";\nexport default <div onClick={go}>Go</div>;`).findings.some(f => f.id === 'clickable-div'), 'Quoted "new Error(" string must never hide a subsequent floor finding');
 assert(lintUI(`const a = "/*";\nexport default <div onClick={go}>Go</div>;\nconst b = "*/";`).findings.some(f => f.id === 'clickable-div'), 'Quoted "/*" and "*/" strings must never swallow JSX floor findings between them');
+assert(lintUI(`<div>{/* note */ }<div onClick={go}>Go</div>{/* later */}</div>`).findings.some(f => f.id === 'clickable-div'), 'Valid JSX {/* note */ } must not swallow floor findings before a later */}');
+const nextLineScoped = lintUI(`// vibe-disable-next-line transition-all : Temporary animation wrapper on line 2\n<div class="transition-all bg-zinc-950 font-sans">A</div>\n<div class="transition-all">B</div>`);
+assert.strictEqual(nextLineScoped.passed, false, 'vibe-disable-next-line must not suppress violations on later lines');
 
 const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
 const angularLint = lintUI(angularRouterHtml, { stack: 'web' });

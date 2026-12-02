@@ -74,7 +74,8 @@ function stripBalancedCalls(raw, headRegex) {
                     j++;
                 }
                 if (depth === 0) {
-                    out += ' ';
+                    const nlCount = (s.slice(i, j).match(/\n/g) || []).length;
+                    out += nlCount > 0 ? '\n'.repeat(nlCount) : ' ';
                     i = j;
                     continue;
                 }
@@ -120,31 +121,23 @@ export function stripCommentsOnly(raw = '') {
             continue;
         }
 
-        // HTML comment <!-- ... -->
+        // HTML comment <!-- ... --> (preserve line count for accurate line-scoped directives)
         if (ch === '<' && s.startsWith('<!--', i)) {
             const end = s.indexOf('-->', i + 4);
             if (end !== -1) {
-                out += ' ';
+                const nlCount = (s.slice(i, end + 3).match(/\n/g) || []).length;
+                out += nlCount > 0 ? '\n'.repeat(nlCount) : ' ';
                 i = end + 3;
                 continue;
             }
         }
 
-        // JSX comment {/* ... */}
-        if (ch === '{' && s.startsWith('{/*', i)) {
-            const end = s.indexOf('*/}', i + 3);
-            if (end !== -1) {
-                out += ' ';
-                i = end + 3;
-                continue;
-            }
-        }
-
-        // C/JS/CSS block comment /* ... */
+        // C/JS/CSS/JSX block comment /* ... */ (handles both {/* note */} and {/* note */ })
         if (ch === '/' && next === '*') {
             const end = s.indexOf('*/', i + 2);
             if (end !== -1) {
-                out += ' ';
+                const nlCount = (s.slice(i, end + 2).match(/\n/g) || []).length;
+                out += nlCount > 0 ? '\n'.repeat(nlCount) : ' ';
                 i = end + 2;
                 continue;
             }
@@ -1418,21 +1411,23 @@ export function loadWaivers(baseDir = process.cwd(), explicitWaivers = null) {
 
 /**
  * Parse inline ignore comments with author-supplied justification reason (>= 12 chars),
- * preserving every individual directive line so repeated same-file directives are counted separately:
+ * preserving directive scope (`file` | `line` | `next-line`) and exact 1-based line number:
  *   <!-- vibe-disable rule1, rule2 : Reason explaining why this exception holds -->
- *   /* vibe-disable rule1 -- Reason explaining why this exception holds *\/
+ *   /* vibe-disable-line rule1 -- Reason explaining why this exception holds *\/
  *   // vibe-disable-next-line rule1 | Reason explaining why this exception holds
  */
 function extractInlineIgnores(content) {
     const ignored = new Map();
     const lines = String(content || '').split('\n');
-    const regex = /(?:vibe-disable)(?:-line|-next-line)?\s+([^\n]*?)(?:-->|\*\/|$)/gi;
+    const regex = /vibe-disable(-line|-next-line)?\s+([^\n]*?)(?:-->|\*\/|$)/gi;
     for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
         const lineText = lines[lineIdx];
         regex.lastIndex = 0;
         let match;
         while ((match = regex.exec(lineText)) !== null) {
-            const body = (match[1] || '').trim();
+            const modifier = (match[1] || '').toLowerCase();
+            const scopeType = modifier === '-line' ? 'line' : (modifier === '-next-line' ? 'next-line' : 'file');
+            const body = (match[2] || '').trim();
             if (!body) continue;
             const sepIdx = body.search(/\s*(?::|--|\|)\s*/);
             const rulePart = sepIdx === -1 ? body : body.slice(0, sepIdx);
@@ -1440,11 +1435,34 @@ function extractInlineIgnores(content) {
             const tokens = rulePart.split(/[,\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
             for (const t of tokens) {
                 if (!ignored.has(t)) ignored.set(t, []);
-                ignored.get(t).push({ reason, line: lineIdx + 1 });
+                ignored.get(t).push({ reason, line: lineIdx + 1, scopeType });
             }
         }
     }
     return ignored;
+}
+
+function getMatchLines(pattern, text) {
+    const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+    const re = new RegExp(pattern.source, flags);
+    const lines = [];
+    let m;
+    while ((m = re.exec(text)) !== null) {
+        let lineNo = 1;
+        for (let i = 0; i < m.index; i++) {
+            if (text.charCodeAt(i) === 10) lineNo++;
+        }
+        lines.push(lineNo);
+        if (m[0].length === 0) re.lastIndex++;
+    }
+    return lines;
+}
+
+function entryCoversLine(entry, targetLine) {
+    if (entry.scopeType === 'file') return true;
+    if (entry.scopeType === 'line') return entry.line === targetLine;
+    if (entry.scopeType === 'next-line') return entry.line + 1 === targetLine;
+    return false;
 }
 
 /**
@@ -1528,25 +1546,48 @@ export function checkFile(filePathOrContent, options = {}) {
 
         const targetText = rule.proseOnly ? proseContent : throwStrippedContent;
 
-        if (!rule.pattern.test(targetText)) continue;
+        const matchLines = getMatchLines(rule.pattern, targetText);
+        if (matchLines.length === 0) continue;
 
         const idLower = (rule.id || '').toLowerCase();
         const explicitInlineEntries = rule.id ? (inlineIgnores.get(idLower) || []) : [];
-        const inlineEntries = explicitInlineEntries.length > 0 ? explicitInlineEntries : wildcardEntries;
-        const inlineIgnored = inlineEntries.length > 0;
+        const combinedInline = [...explicitInlineEntries, ...wildcardEntries];
         const recordWaiver = waiverMap.get(idLower);
 
-        if (inlineIgnored || recordWaiver) {
+        // Determine which inline entries actually apply to the matched line(s)
+        const appliedEntries = [];
+        let uncoveredMatchExists = false;
+        let sawShortInlineOnCoveredLine = false;
+        let sawFloorAttempt = false;
+
+        for (const mLine of matchLines) {
+            const covering = combinedInline.filter(e => entryCoversLine(e, mLine));
+            if (covering.length === 0) {
+                uncoveredMatchExists = true;
+            } else {
+                if (tier === 'floor') {
+                    sawFloorAttempt = true;
+                } else {
+                    const validCovering = covering.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
+                    if (validCovering.length === 0) {
+                        sawShortInlineOnCoveredLine = true;
+                        uncoveredMatchExists = true;
+                    } else {
+                        for (const vc of validCovering) appliedEntries.push(vc);
+                    }
+                }
+            }
+        }
+
+        if (recordWaiver) {
             if (tier === 'floor') {
                 rejectedWaivers.push({
                     rule: rule.id,
                     tier: 'floor',
                     code: 'E-v4-comprehensive-upgrade-002',
-                    reason: wildcardIgnore && explicitInlineEntries.length === 0 && !recordWaiver
-                        ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
-                        : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
+                    reason: 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
                 });
-            } else if (recordWaiver) {
+            } else {
                 const candidateReason = typeof recordWaiver.reason === 'string' ? recordWaiver.reason.trim() : '';
                 if (candidateReason.length < 12) {
                     rejectedWaivers.push({
@@ -1565,28 +1606,43 @@ export function checkFile(filePathOrContent, options = {}) {
                     });
                     continue;
                 }
-            } else {
-                const validInline = inlineEntries.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
-                if (validInline.length === 0) {
-                    rejectedWaivers.push({
-                        rule: rule.id,
+            }
+        } else if (sawFloorAttempt) {
+            rejectedWaivers.push({
+                rule: rule.id,
+                tier: 'floor',
+                code: 'E-v4-comprehensive-upgrade-002',
+                reason: wildcardIgnore && explicitInlineEntries.length === 0
+                    ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
+                    : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
+            });
+        } else {
+            if (sawShortInlineOnCoveredLine) {
+                rejectedWaivers.push({
+                    rule: rule.id,
+                    tier,
+                    code: 'E-v4-comprehensive-upgrade-002',
+                    reason: 'Waiver rejected: justification reason must be a string of at least 12 characters describing why this exception holds.'
+                });
+            }
+            if (appliedEntries.length > 0) {
+                const seenApplied = new Set();
+                for (const entry of appliedEntries) {
+                    const key = `${entry.line}::${entry.reason}`;
+                    if (seenApplied.has(key)) continue;
+                    seenApplied.add(key);
+                    waived.push({
+                        id: rule.id,
+                        scope: rule.scope,
                         tier,
-                        code: 'E-v4-comprehensive-upgrade-002',
-                        reason: 'Waiver rejected: justification reason must be a string of at least 12 characters describing why this exception holds.'
+                        source: 'inline',
+                        line: entry.line,
+                        reason: entry.reason.trim()
                     });
-                } else {
-                    for (const entry of validInline) {
-                        waived.push({
-                            id: rule.id,
-                            scope: rule.scope,
-                            tier,
-                            source: 'inline',
-                            line: entry.line,
-                            reason: entry.reason.trim()
-                        });
-                    }
-                    continue;
                 }
+            }
+            if (!uncoveredMatchExists && appliedEntries.length > 0) {
+                continue;
             }
         }
 
@@ -1621,7 +1677,9 @@ export function checkFile(filePathOrContent, options = {}) {
                     waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: entry.line, reason: entry.reason.trim() });
                 }
             } else if (validWildcardEntries.length > 0) {
-                waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: validWildcardEntries[0].line, reason: validWildcardEntries[0].reason.trim() });
+                for (const entry of validWildcardEntries) {
+                    waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: entry.line, reason: entry.reason.trim() });
+                }
             } else {
                 warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
             }
