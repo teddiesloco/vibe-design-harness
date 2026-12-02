@@ -405,6 +405,7 @@ assert(lintUI(`<P><b>A</b> // B</p><div onclick="go()">Go</div>`).findings.some(
 assert(!lintUI(`<Link>{value // </link><div onClick={go}>Go</div>\n}</Link>`).findings.some(f => f.id === 'clickable-div'), 'JS comment inside JSX expression <Link>{value // </link>...} must be stripped without folding <Link> to </link>');
 assert(lintUI(`<><p>{'{' } // B</p><div onClick={go}>Go</div></>`).findings.some(f => f.id === 'clickable-div'), 'Quoted brace inside JSX expression {\'{\'} must not imbalance brace depth before // text');
 assert(lintUI(`<><p>{'</p>'} // B</p><div onClick={go}>Go</div></>`).findings.some(f => f.id === 'clickable-div'), 'Quoted closing tag inside JSX expression {\'</p>\'} must not pop outer HTML tag stack');
+assert(lintUI(`<section>{ok && <p><b>A</b> // B</p>}<div onClick={go}>Go</div></section>`).findings.some(f => f.id === 'clickable-div'), 'Nested JSX element inside {ok && <p><b>A</b> // B</p>} must preserve subsequent floor findings');
 assert(!lintUI(`const n = 1 // <div onClick="go()">Go</div>`).findings.some(f => f.id === 'clickable-div'), 'JS trailing comment without semicolon must be stripped cleanly');
 assert(!lintUI(`const ok = a > b // <div onClick={go}>Go</div>`).findings.some(f => f.id === 'clickable-div'), 'Comparison > before // comment must not be mistaken for HTML tag boundary');
 const nextLineScoped = lintUI(`// vibe-disable-next-line transition-all : Temporary animation wrapper on line 2\n<div class="transition-all bg-zinc-950 font-sans">A</div>\n<div class="transition-all">B</div>`);
