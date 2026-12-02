@@ -143,7 +143,8 @@ export function stripCommentsOnly(raw = '') {
             }
         }
 
-        // Single-line comment // ... excluding URI schemes (https://) and matched HTML element text nodes (<p>A, // B</p>)
+        // Single-line comment // ... excluding URI schemes (https://) and open HTML element text nodes
+        // (including after nested inline closing tags like "<p><b>A</b> // B</p>")
         if (ch === '/' && next === '/') {
             const isUriScheme = i > 0 && s[i - 1] === ':';
             if (!isUriScheme) {
@@ -151,11 +152,22 @@ export function stripCommentsOnly(raw = '') {
                 const before = s.slice(lineStart, i);
                 const lineEnd = s.indexOf('\n', i + 2);
                 const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
-                const openTagMatch = before.match(/<([a-zA-Z][\w:-]*)(?:\s+[^<>]*)?>(?=[^<>]*$)/);
-                const inHtmlTextNode = Boolean(
-                    openTagMatch &&
-                    new RegExp(`<\\/${openTagMatch[1]}\\s*>`, 'i').test(after)
-                );
+                const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+                const openStack = [];
+                const tagRe = /<(\/?)([a-zA-Z][\w:-]*)(?:\s+[^<>]*?)?(\/?)>/g;
+                let tm;
+                while ((tm = tagRe.exec(before)) !== null) {
+                    const isClose = tm[1] === '/';
+                    const tagName = tm[2].toLowerCase();
+                    const isSelfClose = tm[3] === '/' || voidTags.has(tagName);
+                    if (isClose) {
+                        const idx = openStack.lastIndexOf(tagName);
+                        if (idx !== -1) openStack.splice(idx);
+                    } else if (!isSelfClose) {
+                        openStack.push(tagName);
+                    }
+                }
+                const inHtmlTextNode = openStack.some(t => new RegExp(`<\\/${t}\\s*>`, 'i').test(after));
                 if (!inHtmlTextNode) {
                     if (lineEnd === -1) break;
                     out += '\n';
