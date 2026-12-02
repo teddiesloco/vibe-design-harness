@@ -87,6 +87,10 @@ function stripBalancedCalls(raw, headRegex) {
     return out;
 }
 
+const HTML_VOID_TAGS = new Set([
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'
+]);
+
 /**
  * Scan a single HTML/JSX tag starting at `str[pos] === '<'` while respecting
  * quoted attribute strings (`"..."`, `'...'`) and balanced JSX attribute expressions (`{...}`).
@@ -128,91 +132,28 @@ function scanMarkupTagAt(str, pos) {
 }
 
 /**
- * Determine whether `//` on a line is inside an open HTML/JSX tag text node
- * using a pushdown context stack of interleaved `'tag'` and `'expr'` (`{...}`) frames.
- */
-function isSlashSlashInsideMarkupText(before, after) {
-    const stack = [];
-    let quote = null;
-    for (let k = 0; k < before.length; k++) {
-        const c = before[k];
-        const top = stack[stack.length - 1];
-        const inCodeOrExpr = !top || top.kind === 'expr';
-
-        if (quote) {
-            if (c === '\\') { k++; continue; }
-            if (c === quote) quote = null;
-            continue;
-        }
-        if (inCodeOrExpr && (c === "'" || c === '"' || c === '`')) {
-            quote = c;
-            continue;
-        }
-        if (top && top.kind === 'expr') {
-            if (c === '{') { top.braceDepth++; continue; }
-            if (c === '}') {
-                top.braceDepth--;
-                if (top.braceDepth === 0) stack.pop();
-                continue;
-            }
-        } else if (top && top.kind === 'tag' && c === '{') {
-            stack.push({ kind: 'expr', braceDepth: 1 });
-            continue;
-        }
-
-        if (c === '<') {
-            const tag = scanMarkupTagAt(before, k);
-            if (tag) {
-                const isPascalJsx = tag.rawTag.length > 0 && /^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase();
-                const key = isPascalJsx ? tag.rawTag : tag.rawTag.toLowerCase();
-                if (tag.isClose) {
-                    for (let sIdx = stack.length - 1; sIdx >= 0; sIdx--) {
-                        if (stack[sIdx].kind === 'expr') break;
-                        const item = stack[sIdx];
-                        if (item.key === key || (!item.caseSensitive && item.key === tag.rawTag.toLowerCase())) {
-                            stack.splice(sIdx);
-                            break;
-                        }
-                    }
-                } else if (!tag.isSelfClose) {
-                    stack.push({ kind: 'tag', key, caseSensitive: isPascalJsx });
-                }
-                k = tag.end - 1;
-            }
-        }
-    }
-
-    const top = stack[stack.length - 1];
-    if (!top || top.kind !== 'tag') return false;
-
-    // Collect contiguous enclosing tag frames down to the nearest expr boundary
-    for (let sIdx = stack.length - 1; sIdx >= 0; sIdx--) {
-        if (stack[sIdx].kind === 'expr') break;
-        const item = stack[sIdx];
-        if (item.key === '' && /<\s*\/\s*>/.test(after)) return true;
-        if (item.key !== '') {
-            const escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            if (new RegExp(`<\\/${escaped}\\s*>`, item.caseSensitive ? '' : 'i').test(after)) return true;
-        }
-    }
-    return false;
-}
-
-/**
- * Single-pass quote-aware comment stripper: strips HTML, JSX, C-style block,
- * and single-line comments while never matching comment delimiters inside
- * string literals, URI schemes (https://), or fabricated aesthetic tells (SYSTEM // 20xx).
+ * Single-pass multiline pushdown comment stripper for HTML, JSX/TSX, CSS, and code files.
+ * Carries interleaved `'tag'`, `'expr'` (`{...}`), and `'rawcode'` (`<script>`/`<style>`)
+ * frames across lines so:
+ *  - HTML `<!-- -->`, JSX `{/* *\/}`, C-style block, and `//` code comments are stripped while preserving line numbers.
+ *  - `//` and apostrophes inside HTML/JSX tag text (including multiline and nested inside `{ok && <p>\n<b>A</b> // B</p>}`) are preserved.
+ *  - Delimiters inside string literals (`"/*"`, `'</p>'`, `'{'`) never alter tag/brace state or trigger comment stripping.
  */
 export function stripCommentsOnly(raw = '') {
     const s = String(raw || '');
     let out = '';
     let i = 0;
     let quote = null;
+    const stack = []; // frames: { kind: 'tag', key, caseSensitive } | { kind: 'expr', braceDepth } | { kind: 'rawcode', endTag }
 
     while (i < s.length) {
         const ch = s[i];
         const next = i + 1 < s.length ? s[i + 1] : '';
+        const top = stack[stack.length - 1];
+        const inTagText = Boolean(top && top.kind === 'tag');
+        const inRawCode = Boolean(top && top.kind === 'rawcode');
 
+        // 1. Inside code/expr/rawcode string literal
         if (quote) {
             if (ch === '\\' && i + 1 < s.length) {
                 out += s.slice(i, i + 2);
@@ -225,15 +166,20 @@ export function stripCommentsOnly(raw = '') {
             continue;
         }
 
-        if (ch === '"' || ch === "'" || ch === '`') {
-            quote = ch;
-            out += ch;
-            i++;
-            continue;
+        // 2. Closing </script> or </style> exits rawcode frame
+        if (inRawCode && ch === '<' && next === '/') {
+            const closeRe = new RegExp(`^<\\/${top.endTag}\\s*>`, 'i');
+            const cm = s.slice(i).match(closeRe);
+            if (cm) {
+                stack.pop();
+                out += cm[0];
+                i += cm[0].length;
+                continue;
+            }
         }
 
-        // HTML comment <!-- ... --> (preserve line count for accurate line-scoped directives)
-        if (ch === '<' && s.startsWith('<!--', i)) {
+        // 3. HTML comments <!-- ... --> (outside string literals and rawcode)
+        if (!inRawCode && ch === '<' && s.startsWith('<!--', i)) {
             const end = s.indexOf('-->', i + 4);
             if (end !== -1) {
                 const nlCount = (s.slice(i, end + 3).match(/\n/g) || []).length;
@@ -243,7 +189,56 @@ export function stripCommentsOnly(raw = '') {
             }
         }
 
-        // C/JS/CSS/JSX block comment /* ... */ (handles both {/* note */} and {/* note */ })
+        // 4. Inside HTML/JSX tag text: preserve prose (including `//` and apostrophes), track `{` exprs & nested tags
+        if (inTagText) {
+            if (ch === '{') {
+                stack.push({ kind: 'expr', braceDepth: 1 });
+                out += ch;
+                i++;
+                continue;
+            }
+            if (ch === '<') {
+                const tag = scanMarkupTagAt(s, i);
+                if (tag) {
+                    const lowerTag = tag.rawTag.toLowerCase();
+                    const isPascalJsx = tag.rawTag.length > 0 && /^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase();
+                    const key = isPascalJsx ? tag.rawTag : lowerTag;
+                    const isVoidHtml = !isPascalJsx && tag.rawTag === lowerTag && HTML_VOID_TAGS.has(lowerTag);
+                    if (tag.isClose) {
+                        for (let sIdx = stack.length - 1; sIdx >= 0; sIdx--) {
+                            if (stack[sIdx].kind !== 'tag') break;
+                            const item = stack[sIdx];
+                            if (item.key === key || (!item.caseSensitive && item.key === lowerTag)) {
+                                stack.splice(sIdx);
+                                break;
+                            }
+                        }
+                    } else if (!tag.isSelfClose && !isVoidHtml) {
+                        if (lowerTag === 'script' || lowerTag === 'style') {
+                            stack.push({ kind: 'rawcode', endTag: lowerTag });
+                        } else {
+                            stack.push({ kind: 'tag', key, caseSensitive: isPascalJsx });
+                        }
+                    }
+                    out += s.slice(i, tag.end);
+                    i = tag.end;
+                    continue;
+                }
+            }
+            out += ch;
+            i++;
+            continue;
+        }
+
+        // 5. Code / JSX expr / <script> / <style> mode
+        if (ch === '"' || ch === "'" || ch === '`') {
+            quote = ch;
+            out += ch;
+            i++;
+            continue;
+        }
+
+        // Block comment /* ... */ (also cleanly strips JSX {/* note */ })
         if (ch === '/' && next === '*') {
             const end = s.indexOf('*/', i + 2);
             if (end !== -1) {
@@ -254,20 +249,53 @@ export function stripCommentsOnly(raw = '') {
             }
         }
 
-        // Single-line comment // ... excluding URI schemes (https://) and open HTML/JSX tag text nodes
+        // Single-line comment // ... (excluding URI schemes like https://)
         if (ch === '/' && next === '/') {
             const isUriScheme = i > 0 && s[i - 1] === ':';
             if (!isUriScheme) {
-                const lineStart = s.lastIndexOf('\n', i - 1) + 1;
-                const before = s.slice(lineStart, i);
                 const lineEnd = s.indexOf('\n', i + 2);
-                const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
-                if (!isSlashSlashInsideMarkupText(before, after)) {
-                    if (lineEnd === -1) break;
-                    out += '\n';
-                    i = lineEnd + 1;
-                    continue;
+                if (lineEnd === -1) break;
+                out += '\n';
+                i = lineEnd + 1;
+                continue;
+            }
+        }
+
+        // Track nested braces inside JSX expr frame
+        if (top && top.kind === 'expr') {
+            if (ch === '{') {
+                top.braceDepth++;
+                out += ch;
+                i++;
+                continue;
+            }
+            if (ch === '}') {
+                top.braceDepth--;
+                if (top.braceDepth === 0) stack.pop();
+                out += ch;
+                i++;
+                continue;
+            }
+        }
+
+        // Enter HTML/JSX tag frame from top-level or JSX expr (not from <script>/<style> rawcode or TypeScript/Kotlin generics like Array<string>)
+        if (!inRawCode && ch === '<' && (i === 0 || !/[A-Za-z0-9_$]/.test(s[i - 1]))) {
+            const tag = scanMarkupTagAt(s, i);
+            if (tag && !tag.isClose) {
+                const lowerTag = tag.rawTag.toLowerCase();
+                const isPascalJsx = tag.rawTag.length > 0 && /^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase();
+                const key = isPascalJsx ? tag.rawTag : lowerTag;
+                const isVoidHtml = !isPascalJsx && tag.rawTag === lowerTag && HTML_VOID_TAGS.has(lowerTag);
+                if (!tag.isSelfClose && !isVoidHtml) {
+                    if (lowerTag === 'script' || lowerTag === 'style') {
+                        stack.push({ kind: 'rawcode', endTag: lowerTag });
+                    } else {
+                        stack.push({ kind: 'tag', key, caseSensitive: isPascalJsx });
+                    }
                 }
+                out += s.slice(i, tag.end);
+                i = tag.end;
+                continue;
             }
         }
 
