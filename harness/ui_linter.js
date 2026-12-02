@@ -143,16 +143,18 @@ export function stripCommentsOnly(raw = '') {
             }
         }
 
-        // Single-line comment // ... only at line start or after code delimiter (; { } ( ) , = [ ]),
-        // never inside HTML text nodes like "<p>A // B</p>" or URI schemes like "https://"
+        // Single-line comment // ... excluding URI schemes (https://) and HTML element text nodes (<p>A, // B</p>)
         if (ch === '/' && next === '/') {
             const isUriScheme = i > 0 && s[i - 1] === ':';
             if (!isUriScheme) {
                 const lineStart = s.lastIndexOf('\n', i - 1) + 1;
                 const before = s.slice(lineStart, i);
-                const isCodeCommentPos = /^\s*$/.test(before) || /[;{}(),=\[\]]\s*$/.test(before);
-                if (isCodeCommentPos) {
-                    const lineEnd = s.indexOf('\n', i + 2);
+                const lineEnd = s.indexOf('\n', i + 2);
+                const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
+                const lastOpen = before.lastIndexOf('<');
+                const lastClose = before.lastIndexOf('>');
+                const inHtmlTextNode = lastClose !== -1 && lastClose > lastOpen && /<\/[a-zA-Z][\w:-]*\s*>/.test(after);
+                if (!inHtmlTextNode) {
                     if (lineEnd === -1) break;
                     out += '\n';
                     i = lineEnd + 1;
@@ -1609,6 +1611,21 @@ export function checkFile(filePathOrContent, options = {}) {
                         source: 'project',
                         reason: candidateReason
                     });
+                    // Also count every applicable valid inline directive so project waivers never mask >5 waivers
+                    const seenApplied = new Set();
+                    for (const entry of appliedEntries) {
+                        const key = `${entry.line}::${entry.reason}`;
+                        if (seenApplied.has(key)) continue;
+                        seenApplied.add(key);
+                        waived.push({
+                            id: rule.id,
+                            scope: rule.scope,
+                            tier,
+                            source: 'inline',
+                            line: entry.line,
+                            reason: entry.reason.trim()
+                        });
+                    }
                     continue;
                 }
             }
@@ -1678,9 +1695,12 @@ export function checkFile(filePathOrContent, options = {}) {
             ].filter(e => e.scopeType === 'file');
             const validFileInline = fileScopedInline.filter(e => typeof e.reason === 'string' && e.reason.trim().length >= 12);
 
+            let emDashWaived = false;
             if (emDashWaiver && emDashWaiverReason.length >= 12) {
                 waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'project', reason: emDashWaiverReason });
-            } else if (validFileInline.length > 0) {
+                emDashWaived = true;
+            }
+            if (validFileInline.length > 0) {
                 const seenEm = new Set();
                 for (const entry of validFileInline) {
                     const key = `${entry.line}::${entry.reason}`;
@@ -1688,7 +1708,9 @@ export function checkFile(filePathOrContent, options = {}) {
                     seenEm.add(key);
                     waived.push({ id: 'em-dash-overuse', scope: 'copy', tier: 'advisory', source: 'inline', line: entry.line, reason: entry.reason.trim() });
                 }
-            } else {
+                emDashWaived = true;
+            }
+            if (!emDashWaived) {
                 warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
             }
         }
