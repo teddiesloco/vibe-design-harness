@@ -143,7 +143,7 @@ export function stripCommentsOnly(raw = '') {
             }
         }
 
-        // Single-line comment // ... excluding URI schemes (https://) and HTML element text nodes (<p>A, // B</p>)
+        // Single-line comment // ... excluding URI schemes (https://) and matched HTML element text nodes (<p>A, // B</p>)
         if (ch === '/' && next === '/') {
             const isUriScheme = i > 0 && s[i - 1] === ':';
             if (!isUriScheme) {
@@ -151,9 +151,11 @@ export function stripCommentsOnly(raw = '') {
                 const before = s.slice(lineStart, i);
                 const lineEnd = s.indexOf('\n', i + 2);
                 const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
-                const lastOpen = before.lastIndexOf('<');
-                const lastClose = before.lastIndexOf('>');
-                const inHtmlTextNode = lastClose !== -1 && lastClose > lastOpen && /<\/[a-zA-Z][\w:-]*\s*>/.test(after);
+                const openTagMatch = before.match(/<([a-zA-Z][\w:-]*)(?:\s+[^<>]*)?>(?=[^<>]*$)/);
+                const inHtmlTextNode = Boolean(
+                    openTagMatch &&
+                    new RegExp(`<\\/${openTagMatch[1]}\\s*>`, 'i').test(after)
+                );
                 if (!inHtmlTextNode) {
                     if (lineEnd === -1) break;
                     out += '\n';
@@ -1586,15 +1588,20 @@ export function checkFile(filePathOrContent, options = {}) {
             }
         }
 
-        if (recordWaiver) {
-            if (tier === 'floor') {
+        if (tier === 'floor') {
+            if (recordWaiver || sawFloorAttempt) {
                 rejectedWaivers.push({
                     rule: rule.id,
                     tier: 'floor',
                     code: 'E-v4-comprehensive-upgrade-002',
-                    reason: 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
+                    reason: !recordWaiver && wildcardIgnore && explicitInlineEntries.length === 0
+                        ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
+                        : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
                 });
-            } else {
+            }
+        } else {
+            let projectCovered = false;
+            if (recordWaiver) {
                 const candidateReason = typeof recordWaiver.reason === 'string' ? recordWaiver.reason.trim() : '';
                 if (candidateReason.length < 12) {
                     rejectedWaivers.push({
@@ -1611,34 +1618,9 @@ export function checkFile(filePathOrContent, options = {}) {
                         source: 'project',
                         reason: candidateReason
                     });
-                    // Also count every applicable valid inline directive so project waivers never mask >5 waivers
-                    const seenApplied = new Set();
-                    for (const entry of appliedEntries) {
-                        const key = `${entry.line}::${entry.reason}`;
-                        if (seenApplied.has(key)) continue;
-                        seenApplied.add(key);
-                        waived.push({
-                            id: rule.id,
-                            scope: rule.scope,
-                            tier,
-                            source: 'inline',
-                            line: entry.line,
-                            reason: entry.reason.trim()
-                        });
-                    }
-                    continue;
+                    projectCovered = true;
                 }
             }
-        } else if (sawFloorAttempt) {
-            rejectedWaivers.push({
-                rule: rule.id,
-                tier: 'floor',
-                code: 'E-v4-comprehensive-upgrade-002',
-                reason: wildcardIgnore && explicitInlineEntries.length === 0
-                    ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
-                    : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
-            });
-        } else {
             if (sawShortInlineOnCoveredLine) {
                 rejectedWaivers.push({
                     rule: rule.id,
@@ -1663,7 +1645,7 @@ export function checkFile(filePathOrContent, options = {}) {
                     });
                 }
             }
-            if (!uncoveredMatchExists && appliedEntries.length > 0) {
+            if (projectCovered || (!uncoveredMatchExists && appliedEntries.length > 0)) {
                 continue;
             }
         }
