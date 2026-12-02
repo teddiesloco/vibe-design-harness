@@ -400,6 +400,7 @@ assert(lintUI(`const a = "/*";\nexport default <div onClick={go}>Go</div>;\ncons
 assert(lintUI(`<div>{/* note */ }<div onClick={go}>Go</div>{/* later */}</div>`).findings.some(f => f.id === 'clickable-div'), 'Valid JSX {/* note */ } must not swallow floor findings before a later */}');
 assert(lintUI(`<p>A, // B</p><div onClick="go()">Go</div>`).findings.some(f => f.id === 'clickable-div'), 'Double slash inside HTML text (even after punctuation) must not swallow floor findings on the same line');
 assert(lintUI(`<p><b>A</b> // B</p><div onClick={go}>Go</div>`).findings.some(f => f.id === 'clickable-div'), 'Double slash after nested inline closing tag inside open HTML element must preserve subsequent floor findings');
+assert(lintUI(`<Link>A // B</Link><div onClick={go}>Go</div>`).findings.some(f => f.id === 'clickable-div'), 'Uppercase JSX component <Link> must not be treated as HTML void <link>');
 assert(!lintUI(`const n = 1 // <div onClick="go()">Go</div>`).findings.some(f => f.id === 'clickable-div'), 'JS trailing comment without semicolon must be stripped cleanly');
 assert(!lintUI(`const ok = a > b // <div onClick={go}>Go</div>`).findings.some(f => f.id === 'clickable-div'), 'Comparison > before // comment must not be mistaken for HTML tag boundary');
 const nextLineScoped = lintUI(`// vibe-disable-next-line transition-all : Temporary animation wrapper on line 2\n<div class="transition-all bg-zinc-950 font-sans">A</div>\n<div class="transition-all">B</div>`);

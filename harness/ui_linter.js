@@ -158,8 +158,10 @@ export function stripCommentsOnly(raw = '') {
                 let tm;
                 while ((tm = tagRe.exec(before)) !== null) {
                     const isClose = tm[1] === '/';
-                    const tagName = tm[2].toLowerCase();
-                    const isSelfClose = tm[3] === '/' || voidTags.has(tagName);
+                    const rawTag = tm[2];
+                    const isJsxComponent = /^[A-Z]/.test(rawTag);
+                    const tagName = isJsxComponent ? rawTag : rawTag.toLowerCase();
+                    const isSelfClose = tm[3] === '/' || (!isJsxComponent && voidTags.has(tagName));
                     if (isClose) {
                         const idx = openStack.lastIndexOf(tagName);
                         if (idx !== -1) openStack.splice(idx);
@@ -167,7 +169,11 @@ export function stripCommentsOnly(raw = '') {
                         openStack.push(tagName);
                     }
                 }
-                const inHtmlTextNode = openStack.some(t => new RegExp(`<\\/${t}\\s*>`, 'i').test(after));
+                const inHtmlTextNode = openStack.some(t => {
+                    const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const flags = /^[A-Z]/.test(t) ? '' : 'i';
+                    return new RegExp(`<\\/${escaped}\\s*>`, flags).test(after);
+                });
                 if (!inHtmlTextNode) {
                     if (lineEnd === -1) break;
                     out += '\n';
