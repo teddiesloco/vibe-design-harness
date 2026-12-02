@@ -178,11 +178,23 @@ export function stripCommentsOnly(raw = '') {
                     }
                 }
                 // Inside an unclosed JSX `{ ...` expression after the last tag, `//` is always a JS comment
+                // (quote-aware inside `{...}` so `{'{'}` never imbalances depth, while prose apostrophes outside `{...}` stay literal)
                 const textAfterLastTag = before.slice(lastTagEnd);
                 let jsxBraceDepth = 0;
+                let exprQuote = null;
                 for (let k = 0; k < textAfterLastTag.length; k++) {
-                    if (textAfterLastTag[k] === '{') jsxBraceDepth++;
-                    else if (textAfterLastTag[k] === '}' && jsxBraceDepth > 0) jsxBraceDepth--;
+                    const c = textAfterLastTag[k];
+                    if (exprQuote) {
+                        if (c === '\\') { k++; continue; }
+                        if (c === exprQuote) exprQuote = null;
+                        continue;
+                    }
+                    if (jsxBraceDepth > 0 && (c === "'" || c === '"' || c === '`')) {
+                        exprQuote = c;
+                        continue;
+                    }
+                    if (c === '{') jsxBraceDepth++;
+                    else if (c === '}' && jsxBraceDepth > 0) jsxBraceDepth--;
                 }
                 const inHtmlTextNode = jsxBraceDepth === 0 && openStack.some(item => {
                     const escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
