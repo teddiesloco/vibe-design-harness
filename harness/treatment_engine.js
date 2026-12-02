@@ -191,7 +191,17 @@ export function generateProjectChart(options = {}) {
     const brandType = options.brandType || 'Plus Jakarta Sans / Be Vietnam Pro';
     const brandKeep = options.brandKeep || 'Existing logo mark and verified brand color tokens';
     const style = options.style || 'none';
-    const accepted = Array.isArray(options.accepted) ? options.accepted : [];
+    const rawAccepted = Array.isArray(options.accepted) ? options.accepted : [];
+    const accepted = [];
+    for (const a of rawAccepted) {
+        if (!a || typeof a !== 'object') continue;
+        const ruleStr = typeof a.rule === 'string' ? a.rule.trim() : '';
+        const reasonStr = typeof a.reason === 'string' ? a.reason.trim() : '';
+        if (!ruleStr || reasonStr.length < 12) {
+            throw new Error(`E-v4-comprehensive-upgrade-002: Accepted waiver in chart.md requires a string rule and string reason (>= 12 chars); got rule="${ruleStr}".`);
+        }
+        accepted.push({ rule: ruleStr, reason: reasonStr });
+    }
     const offLimits = Array.isArray(options.offLimits) ? options.offLimits : [];
 
     return `# Project UI Chart

@@ -395,6 +395,7 @@ assert(!kotlinThrowLint.findings.some(f => f.id === 'oops-error'), 'Kotlin throw
 assert(!kotlinThrowLint.findings.some(f => f.id === 'marketing-buzzword' || f.id === 'unverified-claim'), 'Error-constructor strings with parentheses must produce 0 prose false positives');
 assert(!lintUI('const n = 1; // <div onClick="go()">').findings.some(f => f.id === 'clickable-div'), 'Trailing // comment must produce 0 clickable-div false positives');
 assert(!lintUI(`throw new Error('<div onClick="go()">')`).findings.some(f => f.id === 'clickable-div'), 'Error constructor strings must produce 0 clickable-div false positives');
+assert(lintUI(`const hint = "new Error(";\nexport default <div onClick={go}>Go</div>;`).findings.some(f => f.id === 'clickable-div'), 'Quoted "new Error(" string must never hide a subsequent floor finding');
 
 const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
 const angularLint = lintUI(angularRouterHtml, { stack: 'web' });
@@ -716,15 +717,53 @@ try {
 const leakMatches = [];
 const binaryExts = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.ttf', '.eot', '.zip', '.tar', '.gz', '.mp4', '.webm', '.mov']);
 let scannedTextFiles = 0;
+function decodeTrackedText(rawBuf) {
+    if (rawBuf.length >= 2 && rawBuf[0] === 0xff && rawBuf[1] === 0xfe) {
+        return rawBuf.subarray(2).toString('utf16le');
+    }
+    if (rawBuf.length >= 2 && rawBuf[0] === 0xfe && rawBuf[1] === 0xff) {
+        const swapped = Buffer.from(rawBuf.subarray(2));
+        for (let i = 0; i + 1 < swapped.length; i += 2) {
+            const tmp = swapped[i];
+            swapped[i] = swapped[i + 1];
+            swapped[i + 1] = tmp;
+        }
+        return swapped.toString('utf16le');
+    }
+    const sample = rawBuf.subarray(0, 8192);
+    if (sample.includes(0)) {
+        // Detect BOM-less UTF-16LE/BE text (even/odd zero-byte cadence) instead of misclassifying as binary
+        let evenZeros = 0, oddZeros = 0;
+        for (let i = 0; i < sample.length; i++) {
+            if (sample[i] === 0) (i % 2 === 0 ? evenZeros++ : oddZeros++);
+        }
+        const pairs = Math.max(1, Math.floor(sample.length / 2));
+        if (oddZeros / pairs > 0.3 && evenZeros / pairs < 0.05) {
+            return rawBuf.toString('utf16le');
+        }
+        if (evenZeros / pairs > 0.3 && oddZeros / pairs < 0.05) {
+            const swapped = Buffer.from(rawBuf);
+            for (let i = 0; i + 1 < swapped.length; i += 2) {
+                const tmp = swapped[i];
+                swapped[i] = swapped[i + 1];
+                swapped[i + 1] = tmp;
+            }
+            return swapped.toString('utf16le');
+        }
+        return null; // genuine binary
+    }
+    return rawBuf.toString('utf8');
+}
+
 for (const entry of trackedEntries) {
     const ext = path.extname(entry.rel).toLowerCase();
     if (binaryExts.has(ext)) continue;
     assert(fs.existsSync(entry.full), `Tracked file missing from working tree: ${entry.rel}`);
     if (fs.statSync(entry.full).isDirectory()) continue;
-    const rawBuf = fs.readFileSync(entry.full);
-    if (rawBuf.subarray(0, 8192).includes(0)) continue;
+    const decoded = decodeTrackedText(fs.readFileSync(entry.full));
+    if (decoded === null) continue;
     scannedTextFiles++;
-    const lines = rawBuf.toString('utf8').split('\n');
+    const lines = decoded.split('\n');
     for (let i = 0; i < lines.length; i++) {
         const lowerLine = lines[i].toLowerCase();
         for (const term of FORBIDDEN_IDENTIFIERS) {

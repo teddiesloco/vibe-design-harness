@@ -21,39 +21,69 @@ import path from 'path';
 /**
  * Strip balanced call expressions (handling nested parentheses and quotes inside strings)
  * matching a given call-head pattern such as `throw new Error(` or `Timber.e(`.
+ * Only matches call heads occurring OUTSIDE string literals, and never eats unclosed calls.
  */
 function stripBalancedCalls(raw, headRegex) {
     const s = String(raw || '');
-    const re = new RegExp(headRegex.source, headRegex.flags.includes('g') ? headRegex.flags : `${headRegex.flags}g`);
+    const stickyHead = new RegExp(headRegex.source, 'y');
     let out = '';
-    let lastIdx = 0;
-    let match;
-    while ((match = re.exec(s)) !== null) {
-        const start = match.index;
-        if (start < lastIdx) continue;
-        let i = re.lastIndex; // positioned right after opening '('
-        let depth = 1;
-        let quote = null;
-        while (i < s.length && depth > 0) {
-            const ch = s[i];
-            if (quote) {
-                if (ch === '\\') {
-                    i += 2;
+    let i = 0;
+    let quote = null;
+
+    while (i < s.length) {
+        const ch = s[i];
+        if (quote) {
+            if (ch === '\\' && i + 1 < s.length) {
+                out += s.slice(i, i + 2);
+                i += 2;
+                continue;
+            }
+            if (ch === quote) quote = null;
+            out += ch;
+            i++;
+            continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+            quote = ch;
+            out += ch;
+            i++;
+            continue;
+        }
+        // Only try matching call head at identifier boundary
+        const prev = i > 0 ? s[i - 1] : '';
+        if (!/[A-Za-z0-9_$]/.test(prev)) {
+            stickyHead.lastIndex = i;
+            const m = stickyHead.exec(s);
+            if (m) {
+                let j = stickyHead.lastIndex; // positioned right after opening '('
+                let depth = 1;
+                let innerQuote = null;
+                while (j < s.length && depth > 0) {
+                    const c = s[j];
+                    if (innerQuote) {
+                        if (c === '\\') {
+                            j += 2;
+                            continue;
+                        }
+                        if (c === innerQuote) innerQuote = null;
+                    } else {
+                        if (c === '"' || c === "'" || c === '`') innerQuote = c;
+                        else if (c === '(') depth++;
+                        else if (c === ')') depth--;
+                    }
+                    j++;
+                }
+                if (depth === 0) {
+                    out += ' ';
+                    i = j;
                     continue;
                 }
-                if (ch === quote) quote = null;
-            } else {
-                if (ch === '"' || ch === "'" || ch === '`') quote = ch;
-                else if (ch === '(') depth++;
-                else if (ch === ')') depth--;
             }
-            i++;
         }
-        out += s.slice(lastIdx, start) + ' ';
-        lastIdx = i;
-        re.lastIndex = i;
+        out += ch;
+        i++;
     }
-    return out + s.slice(lastIdx);
+    return out;
 }
 
 /**
@@ -1480,6 +1510,7 @@ export function checkFile(filePathOrContent, options = {}) {
                         id: rule.id,
                         scope: rule.scope,
                         tier,
+                        source: recordWaiver ? 'project' : 'inline',
                         reason: candidateReason
                     });
                     continue;

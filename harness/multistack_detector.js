@@ -340,8 +340,12 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
         }
     }
 
-    // Count distinct active waivers (one project waiver matching 6 files counts as 1 active waiver, not 6)
-    const distinctActiveWaivers = new Set(allWaived.map(w => `${w.id}::${w.reason}`));
+    // Project waivers matching multiple files count once; independent inline waivers in separate files count individually
+    const distinctActiveWaivers = new Set(allWaived.map(w => (
+        w.source === 'inline'
+            ? `inline::${w.file}::${w.id}::${w.reason}`
+            : `project::${w.id}::${w.reason}`
+    )));
     if (distinctActiveWaivers.size > 5 && !allWarnings.some(w => w.includes('too-many-waivers'))) {
         allWarnings.push(`⚠️ WARN [too-many-waivers]: ${distinctActiveWaivers.size} distinct active waivers (>5) across scanned project. Document intentional style choices in DESIGN.md or fix the underlying defects.`);
     }
