@@ -155,20 +155,38 @@ export function stripCommentsOnly(raw = '') {
                 const openStack = [];
                 const tagRe = /<(\/?)([a-zA-Z][\w:-]*)(?:\s+[^<>]*?)?(\/?)>/g;
                 let tm;
+                let lastTagEnd = 0;
                 while ((tm = tagRe.exec(before)) !== null) {
+                    lastTagEnd = tagRe.lastIndex;
                     const isClose = tm[1] === '/';
-                    const tagName = tm[2].toLowerCase();
+                    const rawTag = tm[2];
+                    const isPascalJsx = /^[A-Z]/.test(rawTag) && rawTag !== rawTag.toUpperCase();
+                    const key = isPascalJsx ? rawTag : rawTag.toLowerCase();
                     const isSelfClose = tm[3] === '/';
                     if (isClose) {
-                        const idx = openStack.lastIndexOf(tagName);
+                        let idx = -1;
+                        for (let sIdx = openStack.length - 1; sIdx >= 0; sIdx--) {
+                            const item = openStack[sIdx];
+                            if (item.key === key || (!item.caseSensitive && item.key === rawTag.toLowerCase())) {
+                                idx = sIdx;
+                                break;
+                            }
+                        }
                         if (idx !== -1) openStack.splice(idx);
                     } else if (!isSelfClose) {
-                        openStack.push(tagName);
+                        openStack.push({ key, caseSensitive: isPascalJsx });
                     }
                 }
-                const inHtmlTextNode = openStack.some(t => {
-                    const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    return new RegExp(`<\\/${escaped}\\s*>`, 'i').test(after);
+                // Inside an unclosed JSX `{ ...` expression after the last tag, `//` is always a JS comment
+                const textAfterLastTag = before.slice(lastTagEnd);
+                let jsxBraceDepth = 0;
+                for (let k = 0; k < textAfterLastTag.length; k++) {
+                    if (textAfterLastTag[k] === '{') jsxBraceDepth++;
+                    else if (textAfterLastTag[k] === '}' && jsxBraceDepth > 0) jsxBraceDepth--;
+                }
+                const inHtmlTextNode = jsxBraceDepth === 0 && openStack.some(item => {
+                    const escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    return new RegExp(`<\\/${escaped}\\s*>`, item.caseSensitive ? '' : 'i').test(after);
                 });
                 if (!inHtmlTextNode) {
                     if (lineEnd === -1) break;
