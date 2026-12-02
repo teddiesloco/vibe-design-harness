@@ -19,16 +19,86 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * Strip HTML, JSX, CSS, and standalone single-line comments without eating inline prose (e.g. "SYSTEM // 2025").
+ * Strip balanced call expressions (handling nested parentheses and quotes inside strings)
+ * matching a given call-head pattern such as `throw new Error(` or `Timber.e(`.
+ */
+function stripBalancedCalls(raw, headRegex) {
+    const s = String(raw || '');
+    const re = new RegExp(headRegex.source, headRegex.flags.includes('g') ? headRegex.flags : `${headRegex.flags}g`);
+    let out = '';
+    let lastIdx = 0;
+    let match;
+    while ((match = re.exec(s)) !== null) {
+        const start = match.index;
+        if (start < lastIdx) continue;
+        let i = re.lastIndex; // positioned right after opening '('
+        let depth = 1;
+        let quote = null;
+        while (i < s.length && depth > 0) {
+            const ch = s[i];
+            if (quote) {
+                if (ch === '\\') {
+                    i += 2;
+                    continue;
+                }
+                if (ch === quote) quote = null;
+            } else {
+                if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+                else if (ch === '(') depth++;
+                else if (ch === ')') depth--;
+            }
+            i++;
+        }
+        out += s.slice(lastIdx, start) + ' ';
+        lastIdx = i;
+        re.lastIndex = i;
+    }
+    return out + s.slice(lastIdx);
+}
+
+/**
+ * Strip HTML, JSX, CSS, and JS/C-style single-line (including trailing `//`) comments
+ * while preserving URLs (`https://`), string literals, and `SYSTEM // 20xx` visual tells.
  */
 export function stripCommentsOnly(raw = '') {
     let s = String(raw || '');
     s = s.replace(/<!--[\s\S]*?-->/g, ' ');
     s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
     s = s.replace(/\/\*[\s\S]*?\*\//g, ' ');
-    s = s.replace(/^\s*\/\/[^\n]*/gm, ' ');
-    return s;
+
+    const lines = s.split('\n');
+    const cleanedLines = lines.map(line => {
+        let quote = null;
+        for (let i = 0; i < line.length - 1; i++) {
+            const ch = line[i];
+            if (quote) {
+                if (ch === '\\') {
+                    i++;
+                    continue;
+                }
+                if (ch === quote) quote = null;
+                continue;
+            }
+            if (ch === '"' || ch === "'" || ch === '`') {
+                quote = ch;
+                continue;
+            }
+            if (ch === '/' && line[i + 1] === '/') {
+                // Keep URI schemes like http://, https://, file://
+                if (i > 0 && line[i - 1] === ':') continue;
+                // Keep fabricated aesthetic timestamp tells like "SYSTEM // 2025" inside HTML prose
+                const before = line.slice(0, i);
+                const after = line.slice(i + 2);
+                if (/\bSYSTEM\s*$/i.test(before) && /^\s*20\d\d\b/.test(after)) continue;
+                return before;
+            }
+        }
+        return line;
+    });
+    return cleanedLines.join('\n');
 }
+
+const ERROR_AND_LOG_CALL_RE = /\b(?:throw\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)|new\s+[A-Za-z0-9_.]*(?:Error|Exception)|(?:Timber|Log|logger|console)\.[a-zA-Z]+)\s*\(/g;
 
 /**
  * Strip comments, CSS custom properties, and non-UI diagnostic/error-throw strings
@@ -39,10 +109,8 @@ export function stripCodeNoiseForProse(raw = '') {
     // Remove <style> and <script> blocks for prose scanning
     s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
     s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
-    // Remove JS/TS/Kotlin/Java/Swift/Dart error constructors & logger statements
-    s = s.replace(/\bthrow\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
-    s = s.replace(/\bnew\s+[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
-    s = s.replace(/\b(?:Timber|Log|logger|console)\.[a-zA-Z]+\s*\([^)]*\)/g, ' ');
+    // Remove JS/TS/Kotlin/Java/Swift/Dart error constructors & logger statements (parenthesis/quote aware)
+    s = stripBalancedCalls(s, ERROR_AND_LOG_CALL_RE);
     // Remove CSS custom property tokens like --space-4 or var(--color-primary)
     s = s.replace(/--[a-zA-Z0-9_-]+/g, ' ');
     return s;
@@ -53,12 +121,8 @@ export function stripCodeNoiseForProse(raw = '') {
  * before running user-facing error copy rules like oops-error.
  */
 export function stripErrorThrowAndLogNoise(raw = '') {
-    let s = stripCommentsOnly(raw);
-    // Remove JS/TS/Kotlin/Java/Swift/Dart throw, error constructors & logger statements on a single line
-    s = s.replace(/\bthrow\s+(?:new\s+)?[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
-    s = s.replace(/\bnew\s+[A-Za-z0-9_.]*(?:Error|Exception)\s*\([^)]*\)/g, ' ');
-    s = s.replace(/\b(?:Timber|Log|logger|console)\.[a-zA-Z]+\s*\([^)]*\)/g, ' ');
-    return s;
+    const s = stripCommentsOnly(raw);
+    return stripBalancedCalls(s, ERROR_AND_LOG_CALL_RE);
 }
 
 /**

@@ -284,7 +284,10 @@ export function diagnoseUIProject(targetPath = process.cwd(), options = {}) {
     const allAxesHealthy = Object.values(scores).every(s => s >= 4);
 
     let triage = 'healthy';
-    if (
+    if (allAxesHealthy && scan.summary.floor === 0) {
+        // BR-v4-comprehensive-upgrade-003: all 5 axes >= 4 and 0 floor findings MUST return healthy
+        triage = 'healthy';
+    } else if (
         scores.task_path <= 2 ||
         scores.truthfulness <= 2 ||
         scan.summary.floor >= 2 ||
@@ -292,9 +295,6 @@ export function diagnoseUIProject(targetPath = process.cwd(), options = {}) {
         scan.summary.blocking >= 6
     ) {
         triage = 'heavy';
-    } else if (allAxesHealthy && scan.summary.floor === 0) {
-        // BR-v4-comprehensive-upgrade-003: all 5 axes >= 4 and 0 floor findings => healthy
-        triage = 'healthy';
     } else {
         triage = 'light';
     }

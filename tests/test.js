@@ -380,12 +380,14 @@ assert(!cleanCssLint.findings.some(f => f.id === 'clickable-div'), 'Commented-ou
 
 const kotlinThrowCode = `
 fun validateOrder(id: String) {
-    Timber.e("Oops! Something went wrong parsing order $id")
-    if (id.isEmpty()) throw IllegalStateException("Oops! Something went wrong — Unleash Trusted by 10,000+ teams")
+    val n = 1; // <div onClick="go()">trailing comment ignored</div>
+    Timber.e("Oops! Something went wrong (code 42) parsing order $id")
+    if (id.isEmpty()) throw IllegalStateException("Oops! Something went wrong (retry 1) — Unleash Trusted by 10,000+ teams")
 }`;
 const kotlinThrowLint = lintUI(kotlinThrowCode, { stack: 'android' });
-assert(!kotlinThrowLint.findings.some(f => f.id === 'oops-error'), 'Kotlin throw/Timber.e logs must produce 0 oops-error false positives');
-assert(!kotlinThrowLint.findings.some(f => f.id === 'marketing-buzzword' || f.id === 'unverified-claim'), 'Error-constructor strings must produce 0 prose false positives');
+assert(!kotlinThrowLint.findings.some(f => f.id === 'oops-error'), 'Kotlin throw/Timber.e logs with parentheses must produce 0 oops-error false positives');
+assert(!kotlinThrowLint.findings.some(f => f.id === 'marketing-buzzword' || f.id === 'unverified-claim'), 'Error-constructor strings with parentheses must produce 0 prose false positives');
+assert(!lintUI('const n = 1; // <div onClick="go()">').findings.some(f => f.id === 'clickable-div'), 'Trailing // comment must produce 0 clickable-div false positives');
 
 const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
 const angularLint = lintUI(angularRouterHtml, { stack: 'web' });
@@ -679,9 +681,8 @@ const FORBIDDEN_IDENTIFIERS = [
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let trackedFiles = [];
 try {
-    trackedFiles = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' })
-        .split('\n')
-        .map(s => s.trim())
+    trackedFiles = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8' })
+        .split('\0')
         .filter(Boolean);
 } catch {
     // Fallback walk if executed outside git checkout (e.g. npm tarball)

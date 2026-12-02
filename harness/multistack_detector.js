@@ -275,10 +275,13 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
 
     const fileWaivers = loadWaivers(projectRoot, options.waivers);
     const chartWaivers = loadChartWaivers(projectRoot);
-    const ignoreRules = (projectConfig.ignoreRules || []).map(r => ({
-        rule: r,
-        reason: 'Configured in .vibe-design/config.json ignoreRules'
-    }));
+    const ignoreRules = (projectConfig.ignoreRules || []).map(r => {
+        if (typeof r === 'object' && r !== null) {
+            return { rule: r.rule || r.check || '', reason: String(r.reason || '').trim() };
+        }
+        // Bare rule strings without author justification must fail BR-001 (>=12 chars)
+        return { rule: String(r || ''), reason: '' };
+    });
     const mergedWaivers = [...fileWaivers, ...chartWaivers, ...ignoreRules];
 
     const files = walkTargetFiles(resolved, {
@@ -289,6 +292,7 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
     const allFindings = [];
     const allWaived = [];
     const allRejectedWaivers = [];
+    const allWarnings = [];
     const fileReports = [];
     let floorCount = 0;
     let reflexCount = 0;
@@ -315,6 +319,11 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
         for (const rw of (res.rejectedWaivers || [])) {
             allRejectedWaivers.push({ ...rw, file: relPath });
         }
+        for (const warn of (res.warnings || [])) {
+            if (warn.includes('too-many-waivers')) {
+                allWarnings.push(`(${relPath}) ${warn}`);
+            }
+        }
 
         if ((res.findings || []).length > 0 || (res.rejectedWaivers || []).length > 0) {
             fileReports.push({
@@ -326,6 +335,10 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
                 rejectedWaivers: res.rejectedWaivers
             });
         }
+    }
+
+    if (allWaived.length > 5 && !allWarnings.some(w => w.includes('too-many-waivers'))) {
+        allWarnings.push(`⚠️ WARN [too-many-waivers]: ${allWaived.length} active waivers (>5) across scanned project. Document intentional style choices in DESIGN.md or fix the underlying defects.`);
     }
 
     const blockingCount = floorCount + reflexCount + (options.strictAdvisory ? advisoryCount : 0);
@@ -347,6 +360,7 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
             rejectedWaivers: allRejectedWaivers.length
         },
         findings: allFindings,
+        warnings: allWarnings,
         waivedFindings: allWaived,
         rejectedWaivers: allRejectedWaivers,
         fileReports,

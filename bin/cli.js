@@ -173,6 +173,9 @@ async function main() {
             for (const rw of res.rejectedWaivers) {
                 console.error(`   ❌ WAIVER REJECTED (${rw.rule}): ${rw.reason}`);
             }
+            for (const w of (res.warnings || [])) {
+                console.warn(`   ${w}`);
+            }
             console.log(res.passed ? '✅ PASSED: Zero blocking Floor/Reflex findings.\n' : '❌ FAILED: Blocking Floor/Reflex findings detected.\n');
         }
         process.exit(res.passed ? 0 : 1);
@@ -720,7 +723,7 @@ async function main() {
         }
         const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/verify-interactive.mjs');
         const proc = spawnSync(process.execPath, [scriptPath, ...args.slice(1)], { stdio: 'inherit' });
-        process.exit(proc.status ?? 0);
+        process.exit(proc.error ? 1 : (proc.status ?? 1));
     }
 
     console.error(`❌ Unknown command: ${command}`);
