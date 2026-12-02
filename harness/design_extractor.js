@@ -736,7 +736,7 @@ export function generateDesignPreviewHTML(options = {}) {
           <div class="mt-6 pt-4 border-t border-zinc-100">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-zinc-500">Live Trajectory Test</span>
-              <button type="button" onclick="document.getElementById('motionBall').classList.toggle('played')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-opacity duration-200 hover:opacity-90" style="background-color: ${primaryHex}">
+              <button type="button" onclick="document.getElementById('motionBall').classList.toggle('played')" class="px-3.5 py-2 min-h-[36px] rounded-lg text-xs font-semibold text-white transition-opacity duration-200 hover:opacity-90" style="background-color: ${primaryHex}">
                 Replay Motion
               </button>
             </div>

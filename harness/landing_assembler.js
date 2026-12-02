@@ -302,7 +302,7 @@ export default function LandingPage() {
             </div>
             <div className="p-8 rounded-2xl border ${isDark ? 'border-zinc-800 bg-zinc-900' : 'border-zinc-200 bg-zinc-50'}">
               <Layers className="w-8 h-8 ${isDark ? 'text-zinc-200' : 'text-zinc-800'} mb-4" />
-              <h3 className="text-xl font-bold mb-2">16 Design Systems</h3>
+              <h3 className="text-xl font-bold mb-2">17 Design Systems</h3>
               <p className="text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-600'} leading-relaxed">Editorial Signal, AMOLED Obsidian, Swiss Minimalism, Quiet Luxury, Nordic Clean, and 4 brand-preserving style systems.</p>
             </div>
             <div className="p-8 rounded-2xl border ${isDark ? 'border-zinc-800 bg-zinc-900' : 'border-zinc-200 bg-zinc-50'}">

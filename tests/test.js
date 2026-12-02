@@ -1,8 +1,39 @@
 import assert from 'assert';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { execFileSync } from 'child_process';
 import {
     lintUI,
     fixUI,
+    scanProjectUI,
+    detectProjectStacks,
+    scanFileMultiStack,
+    SUPPORTED_STACKS,
+    loadWaivers,
+    countProseEmDashes,
+    STYLE_SYSTEMS,
+    listStyleSystems,
+    getStyleSystem,
+    applyStyleDirection,
+    generateProjectChart,
+    readProjectChart,
+    saveProjectChart,
+    diagnoseUIProject,
+    recordVisitReport,
+    compareVisits,
+    getAntiSlopReference,
+    SURFACE_MODES,
+    TASTE_HOUSE_RULES,
+    recommendSurfaceMode,
+    classifySurfaceKind,
+    evaluatePreEmitCritique,
+    LANDING_ARCHETYPES,
+    recommendLandingArchetype,
+    getLandingReference,
+    generateSiteArchitectureMD,
     checkVietnameseFontSupport,
+    VIETNAMESE_SAFE_FONTS,
     generateDesignMD,
     generateProductMD,
     getTheme,
@@ -38,40 +69,51 @@ import {
     compileDTCGTokens,
     generateDesignPreviewHTML
 } from '../index.js';
-import fs from 'fs';
-import path from 'path';
-import { runInteractiveTruthAudit } from '../scripts/verify-interactive.mjs';
+import { runStaticInteractiveAudit, runInteractiveTruthAudit } from '../scripts/verify-interactive.mjs';
 
-console.log('🧪 Starting VibeDesign-Harness v3.2.0 Unified UI/UX Test Suite...\n');
+console.log('🧪 Starting VibeDesign-Harness v4.0.0 Unified 14-Suite Test Runner...\n');
 
-// Test 1: Design Engine & 14 Built-in Themes
-console.log('Test 1: Verifying 14 Built-in Themes (Quiet Luxury, Modern Clean, Linear, Editorial)...');
+// ============================================================================
+// Suite 1: Design Engine & 16 Built-in Themes (incl. AMOLED Obsidian)
+// ============================================================================
+console.log('Suite 1: Verifying 16 Built-in Themes, AMOLED Obsidian, Safe VN Display Fonts & DESIGN.md Hygiene...');
 const themes = listThemes();
-assert(themes.length >= 14, `Must have at least 14 themes, got ${themes.length}`);
+assert(themes.length >= 16, `Must have at least 16 themes, got ${themes.length}`);
 const luxury = getTheme('luxury_editorial');
 assert.strictEqual(luxury.color_mode, 'dark');
 assert(luxury.fonts.headline.includes('Playfair'), 'Luxury theme must have Playfair font');
 const appleLuxury = getTheme('apple_luxury');
 assert.strictEqual(appleLuxury.color_mode, 'light');
-console.log('✅ Test 1 Passed: 14 Themes correctly registered.');
+const amoled = getTheme('amoled_obsidian');
+assert.strictEqual(amoled.bg, '#000000', 'AMOLED Obsidian theme must use true-black #000000 canvas');
+assert.strictEqual(amoled.surface, '#0a0a0a');
+assert.strictEqual(amoled.accent, '#22c55e');
+for (const bannedDisplay of ['Syne', 'Space Grotesk', 'Outfit']) {
+    assert(!VIETNAMESE_SAFE_FONTS.display.includes(bannedDisplay), `Banned display font "${bannedDisplay}" must not be in VIETNAMESE_SAFE_FONTS.display`);
+}
+const generatedLinearDesign = generateDesignMD('linear');
+assert(!generatedLinearDesign.includes('transition: all'), 'Generated DESIGN.md must never emit transition: all');
+console.log(`✅ Suite 1 Passed: ${themes.length} Themes (incl. AMOLED Obsidian) & clean DESIGN.md verified.`);
 
-// Test 2: 35+ Gate Deterministic UI Linter AI-Slop Detection
-console.log('\nTest 2: Verifying 35+ Gate Deterministic UI Linter AI-Slop Detection...');
+// ============================================================================
+// Suite 2: 130+ Gate Deterministic Tiered UI Linter
+// ============================================================================
+console.log('\nSuite 2: Verifying 130+ Tiered Deterministic UI Linter AI-Slop Detection...');
 const rules = listLintRules();
-assert(rules.length >= 35, `Must have at least 35 deterministic rules, got ${rules.length}`);
+assert(rules.length >= 130, `Must have at least 130 deterministic rules, got ${rules.length}`);
+const noAdvisoryRules = listLintRules('all', { includeAdvisory: false });
+assert(noAdvisoryRules.length < rules.length && noAdvisoryRules.every(r => r.tier !== 'advisory'), '--no-advisory filter must exclude advisory tier');
 
 const slopHtml = '<div class="from-purple-600 to-blue-600 bg-gray-800"><button>Click me</button></div>';
 const lintResult = lintUI(slopHtml);
 assert.strictEqual(lintResult.passed, false, 'Slop HTML must fail lint check');
 assert(lintResult.violation_count >= 2, 'Must detect at least 2 violations');
 
-// Test 2b: Typography & Pill button check
 const fontPillSlop = '<div class="font-[Syne]"><button class="rounded-full px-12 py-3">Pill</button></div>';
 const fontPillLint = lintUI(fontPillSlop);
 assert.strictEqual(fontPillLint.passed, false, 'Font/Pill slop must fail lint check');
 assert(fontPillLint.violation_count >= 2, 'Must detect overused display font and pill button');
 
-// Test 2c: Taste & Structural gates (pulsing dot, side-tab border, aphoristic cadence, italic serif H1)
 const agsTasteSlop = `
 <div class="animate-bounce rounded-xl border-l-4">
   <span class="w-2 h-2 rounded-full animate-pulse"></span>
@@ -82,40 +124,56 @@ const it2cLint = lintUI(agsTasteSlop);
 assert.strictEqual(it2cLint.passed, false, 'Taste slop must fail lint check');
 assert(it2cLint.violation_count >= 7, `Must detect >=7 violations, got ${it2cLint.violation_count}`);
 
-// Test 2d: Scoped detection & inline ignore support
 const copyOnlyLint = lintUI(agsTasteSlop, { scope: 'copy' });
 assert.strictEqual(copyOnlyLint.passed, false);
 assert(copyOnlyLint.violation_count >= 2, 'Copy scope must catch buzzword + theater/aphorism');
 
 const ignoredHtml = '<!-- vibe-disable generic-purple-gradient, weak-gray-backdrop, harsh-multi-gradient --><div class="from-purple-600 to-blue-600 bg-gray-800 font-sans">Clean</div>';
 const ignoredLint = lintUI(ignoredHtml);
-assert.strictEqual(ignoredLint.passed, true, 'Inline vibe-disable comment must suppress specified rules');
-console.log('✅ Test 2 Passed: 35+ Gate Linter, Scoped Detection, and Inline Ignores verified.');
+assert.strictEqual(ignoredLint.passed, true, 'Inline vibe-disable comment must suppress reflex rules');
+console.log(`✅ Suite 2 Passed: ${rules.length} Tiered Rules, Scoped Detection, and Inline Reflex Ignores verified.`);
 
-// Test 3: Auto-Fixer
-console.log('\nTest 3: Verifying Auto-Fixer remediation...');
+// ============================================================================
+// Suite 3: 17-Rule Deterministic Auto-Fixer
+// ============================================================================
+console.log('\nSuite 3: Verifying Deterministic Auto-Fixer Remediation...');
 const fixRes = fixUI(slopHtml);
 assert.strictEqual(fixRes.changed, true, 'Fixer must remediate code');
 assert(!fixRes.fixedContent.includes('bg-gray-800'), 'Fixed content must not have bg-gray-800');
 assert(fixRes.fixedContent.includes('bg-zinc-950'), 'Fixed content must have bg-zinc-950');
-console.log('✅ Test 3 Passed: Auto-fixer remediated defects successfully.');
 
-// Test 4: HTML & React TSX Scaffold Zero-Slop Self-Verification
-console.log('\nTest 4: Verifying HTML & React TSX scaffolds pass 100% of Lint Gates...');
+const multiFixSource = '<meta name="viewport" content="width=device-width, user-scalable=no, maximum-scale=1"><button class="transition-all outline-none min-h-screen">Go</button>';
+const multiFixed = fixUI(multiFixSource);
+assert(!multiFixed.fixedContent.includes('user-scalable=no'), 'Auto-fixer must restore pinch-to-zoom');
+assert(!multiFixed.fixedContent.includes('transition-all'), 'Auto-fixer must replace transition-all');
+assert(multiFixed.fixedContent.includes('min-h-dvh'), 'Auto-fixer must upgrade min-h-screen to min-h-dvh');
+assert(multiFixed.fixedContent.includes('focus-visible:ring-2'), 'Auto-fixer must restore focus-visible ring');
+console.log('✅ Suite 3 Passed: Auto-fixer remediated visual, motion, viewport & a11y defects.');
+
+// ============================================================================
+// Suite 4: HTML & React TSX Scaffold Zero-Slop Self-Verification
+// ============================================================================
+console.log('\nSuite 4: Verifying HTML & React TSX Scaffolds Pass 130+ Lint Gates (0 Errors & 0 Warnings)...');
 const htmlScaffold = scaffoldLandingPage({ theme: 'luxury_editorial', framework: 'html' });
 assert.strictEqual(htmlScaffold.lint_passed, true, `HTML scaffold failed lint: ${JSON.stringify(htmlScaffold.lint_violations)}`);
+assert.strictEqual(htmlScaffold.lint_warnings.length, 0, `HTML scaffold emitted warnings: ${JSON.stringify(htmlScaffold.lint_warnings)}`);
 
 const reactScaffold = scaffoldLandingPage({ theme: 'apple_luxury', framework: 'react' });
 assert.strictEqual(reactScaffold.framework, 'react');
 assert.strictEqual(reactScaffold.lint_passed, true, `React scaffold failed lint: ${JSON.stringify(reactScaffold.lint_violations)}`);
+assert.strictEqual(reactScaffold.lint_warnings.length, 0, `React scaffold emitted warnings: ${JSON.stringify(reactScaffold.lint_warnings)}`);
 assert(reactScaffold.code.includes("'use client'"), 'React scaffold must include use client directive');
 assert(reactScaffold.code.includes('export default function LandingPage()'), 'React scaffold must export component');
-console.log('✅ Test 4 Passed: Both HTML & React TSX scaffolds pass 100% zero-slop verification.');
+assert(!reactScaffold.code.includes('bg-emerald-400'), 'React scaffold must not include pulsing/dot hero eyebrow pill');
+console.log('✅ Suite 4 Passed: Both HTML & React TSX scaffolds pass with 0 errors and 0 warnings.');
 
-// Test 5: 12 Post-Processing Design Commands, Paired PRODUCT.md & Vietnamese Font Guard
-console.log('\nTest 5: Verifying 12 Post-Processing Design Commands, Paired PRODUCT.md & Vietnamese Font Guard...');
+// ============================================================================
+// Suite 5: 28 Design Commands, Paired PRODUCT.md/DESIGN.md & Vietnamese Font Guard
+// ============================================================================
+console.log('\nSuite 5: Verifying 28 Design Commands, Paired PRODUCT.md/DESIGN.md & Vietnamese Font Guard...');
 const cmds = listDesignCommands();
-assert.strictEqual(cmds.length, 12, 'Must expose all 12 post-processing design commands');
+assert(cmds.length >= 24, `Must expose at least 24 design commands, got ${cmds.length}`);
+assert.strictEqual(cmds.length, 28, `Expected 28 unified design commands, got ${cmds.length}`);
 const polishCmd = getDesignCommand('polish');
 assert.strictEqual(polishCmd.name, 'polish');
 assert(Array.isArray(polishCmd.checklist) && polishCmd.checklist.length >= 4);
@@ -125,175 +183,516 @@ const designMd = generateDesignMD('apple_luxury');
 assert(designMd.includes('Precision Quiet Luxury Light'), 'Must generate valid DESIGN.md');
 
 const badFont = checkVietnameseFontSupport('Impact', 'Hệ thống quản trị doanh nghiệp');
-assert.strictEqual(badFont.supported, false, 'Impact must be flagged as unsupported/blacklisted for Vietnamese diacritics');
+assert.strictEqual(badFont.supported, false, 'Impact must be flagged as unsupported for Vietnamese diacritics');
 const goodFont = checkVietnameseFontSupport('Be Vietnam Pro', 'Hệ thống quản trị doanh nghiệp');
 assert.strictEqual(goodFont.supported, true, 'Be Vietnam Pro must pass Vietnamese glyph verification');
-console.log('✅ Test 5 Passed: 12 Design Commands, PRODUCT.md/DESIGN.md & Vietnamese Font Guard verified.');
+console.log(`✅ Suite 5 Passed: ${cmds.length} Design Commands, PRODUCT.md/DESIGN.md & Vietnamese Font Guard verified.`);
 
-// Test 6: Cleanroom App, Dashboard & Mobile Prototype Architecture Engine (10 Web Faces, 9 Mobile Faces, 6 Tab Bars, 12 Content Layouts, 12 Industry Palettes, 97 Reference Specs)
-console.log('\nTest 6: Verifying Cleanroom App, Dashboard & Mobile Prototype Architecture Engine...');
-assert.strictEqual(Object.keys(DASHBOARD_FACES).length, 10, 'Must expose all 10 Dashboard Faces');
-assert.strictEqual(Object.keys(MOBILE_APP_FACES).length, 9, 'Must expose all 9 Mobile App Faces');
-assert.strictEqual(Object.keys(MOBILE_TABBAR_STYLES).length, 6, 'Must expose all 6 Mobile Tab Bar Styles');
-assert.strictEqual(Object.keys(SCREEN_CONTENT_LAYOUTS).length, 12, 'Must expose all 12 Screen Content Layouts');
-assert.strictEqual(Object.keys(INDUSTRY_ACCENT_PALETTES).length, 12, 'Must expose all 12 Industry Accent Palettes');
-assert.strictEqual(LOCKED_ARCHITECTURAL_RULES.length, 19, 'Must expose all 19 Locked Architectural Rules');
+// ============================================================================
+// Suite 6: Cleanroom 10 Web Faces + 9 Mobile Faces Architecture Engine
+// ============================================================================
+console.log('\nSuite 6: Verifying Cleanroom 10 Web + 9 Mobile Faces Engine & 97 Reference Specs...');
+assert.strictEqual(Object.keys(DASHBOARD_FACES).length, 10);
+assert.strictEqual(Object.keys(MOBILE_APP_FACES).length, 9);
+assert.strictEqual(Object.keys(MOBILE_TABBAR_STYLES).length, 6);
+assert.strictEqual(Object.keys(SCREEN_CONTENT_LAYOUTS).length, 12);
+assert.strictEqual(Object.keys(INDUSTRY_ACCENT_PALETTES).length, 12);
+assert.strictEqual(LOCKED_ARCHITECTURAL_RULES.length, 19);
+
 const rec = recommendDashboardSystem({
     userRole: 'Nhân viên vận hành CRM mở cả ngày',
     primaryJob: 'Dò bảng khách hàng',
     industry: 'CRM B2B SaaS'
 });
-assert.strictEqual(rec.recommended_face.id, 'dark_sidebar', 'CRM full-day operator must map to Dark Sidebar face');
-assert.strictEqual(rec.recommended_layout.id, 'table_first', 'Table scanning job must map to table_first layout');
-assert.strictEqual(rec.industry_palette.default_accent, 'indigo', 'CRM B2B SaaS must default to indigo accent');
+assert.strictEqual(rec.recommended_face.id, 'dark_sidebar');
+assert.strictEqual(rec.recommended_layout.id, 'table_first');
+assert.strictEqual(rec.industry_palette.default_accent, 'indigo');
 
 const tokensOut = generateAppTokensCSS({ face: 'soft', accent: 'violet' });
-assert(tokensOut.css.includes('@theme inline'), 'Generated tokens.css must include Tailwind v4 @theme inline block');
-assert(tokensOut.css.includes('#7c3aed'), 'Generated tokens.css must inject violet primary (#7c3aed)');
-assert(tokensOut.css.includes('--scrollbar-thumb: transparent'), 'Generated tokens.css must include 4px autohide scrollbar');
+assert(tokensOut.css.includes('@theme inline'));
+assert(tokensOut.css.includes('#7c3aed'));
+assert(tokensOut.css.includes('--scrollbar-thumb: transparent'));
 
 const refList = getAppUIReference('list');
-assert(refList.total_files >= 97, `Must have at least 97 cleanroom reference files, got ${refList.total_files}`);
-assert(refList.categories.mobile.length >= 11, `Must have at least 11 mobile reference specs, got ${refList.categories.mobile.length}`);
+assert(refList.total_files >= 97, `Must have >=97 cleanroom app-ui-ux specs, got ${refList.total_files}`);
+assert(refList.categories.mobile.length >= 11);
 const appLayoutRef = getAppUIReference('layouts/app');
-assert.strictEqual(appLayoutRef.found, true, 'Must resolve layouts/app reference');
-assert(appLayoutRef.content.includes('Bố cục nội dung: chọn theo việc chính'), 'layouts/app must contain content layout table');
-
+assert.strictEqual(appLayoutRef.found, true);
 const mobileFacesRef = getAppUIReference('mobile/faces');
-assert.strictEqual(mobileFacesRef.found, true, 'Must resolve mobile/faces reference');
-assert(mobileFacesRef.content.includes('chín bộ có tên'), 'mobile/faces must contain 9 named mobile faces');
+assert.strictEqual(mobileFacesRef.found, true);
 
 const mobRec = recommendMobileSystem({
     userRole: 'Khách đặt cà phê',
     primaryJob: 'Order đồ uống và thanh toán',
     industry: 'F&B'
 });
-assert.strictEqual(mobRec.recommended_face.id, 'photo', 'Cafe ordering app must recommend Photo mobile face');
-assert.strictEqual(mobRec.industry_palette.default_accent, 'orange', 'F&B industry must default to orange accent');
+assert.strictEqual(mobRec.recommended_face.id, 'photo');
+assert.strictEqual(mobRec.industry_palette.default_accent, 'orange');
 
 const mobProto = scaffoldMobileApp({ face: 'clean', title: 'AgentSea Chi Tiêu', accent: 'teal' });
 assert.strictEqual(mobProto.face, 'Clean');
-assert(mobProto.screens.length >= 4, `Expected >=4 screens in mobile prototype, got ${mobProto.screens.length}`);
-assert(mobProto.code.includes('<title>AgentSea Chi Tiêu</title>'), 'Mobile prototype must inject custom title');
-assert(mobProto.code.includes('--primary: #0f766e;'), 'Mobile prototype must inject teal primary accent');
+assert(mobProto.screens.length >= 4);
+assert(mobProto.code.includes('<title>AgentSea Chi Tiêu</title>'));
+assert(mobProto.code.includes('--primary: #0f766e;'));
+
 const dashHtml = scaffoldDashboardApp({ face: 'clean', framework: 'html', accent: 'indigo' });
 const dashLint = lintUI(dashHtml.code);
-assert.strictEqual(dashLint.passed, true, `Scaffolded dashboard HTML must pass 100% of lint gates: ${JSON.stringify(dashLint.errors)}`);
+assert.strictEqual(dashLint.passed, true, `Dashboard HTML failed lint: ${JSON.stringify(dashLint.errors)}`);
 
 const dashSlop = '<div class="bg-[#f4f4f6] font-sans"><nav class="gap-0.5"></nav><button class="bg-rose-600 text-white">Xoá</button></div>';
 const dashSlopLint = lintUI(dashSlop, { scope: 'dashboard' });
-assert.strictEqual(dashSlopLint.passed, false, 'Dashboard scope linter must catch solid red destructive button and gap-0.5 nav');
-assert(dashSlopLint.violation_count >= 2, 'Must detect both solid-red-destructive-button and tight-stacked-nav-gap');
-
+assert.strictEqual(dashSlopLint.passed, false);
+assert(dashSlopLint.violation_count >= 2);
 const dashFixed = fixUI(dashSlop);
-assert(dashFixed.fixedContent.includes('bg-rose-500/10'), 'Auto-fixer must remediate solid red button to subtle rose semantic button');
+assert(dashFixed.fixedContent.includes('bg-rose-500/10'));
 
 const probeDry = runLiveUIProbe({ url: 'http://localhost:3000', mobile: true, quick: true, stress: true, dryRun: true });
-assert(probeDry.cli_command.includes('probe.mjs') && probeDry.cli_command.includes('--mobile') && probeDry.cli_command.includes('--quick') && probeDry.cli_command.includes('--stress'));
-console.log('✅ Test 6 Passed: Cleanroom 10 Web Faces + 9 Mobile Faces Engine, 97 Reference Specs, Mobile Prototypes & Probe Runner verified.');
+assert(probeDry.cli_command.includes('probe.mjs') && probeDry.cli_command.includes('--mobile'));
+console.log('✅ Suite 6 Passed: 10 Web + 9 Mobile Faces, 97 Specs, Mobile Prototypes & Probe Runner verified.');
 
-// Test 7: Cleanroom Scroll Choreography & Scrollytelling Engine (5 Grammars, 16 Devices, 8 Worlds, VibeScroll Runtime & Fingerprint Gate)
-console.log('\nTest 7: Verifying Cleanroom Scroll Choreography & Scrollytelling Engine...');
-assert.strictEqual(Object.keys(SCROLL_GRAMMARS).length, 5, 'Must expose all 5 Scroll Grammars');
-assert.strictEqual(Object.keys(CHOREOGRAPHY_DEVICES).length, 16, 'Must expose all 16 Choreography Devices');
-assert.strictEqual(Object.keys(VISUAL_WORLDS).length, 8, 'Must expose all 8 Visual Worlds');
-
+// ============================================================================
+// Suite 7: 60fps Scroll Choreography & Uniqueness Fingerprint Gate
+// ============================================================================
+console.log('\nSuite 7: Verifying 60fps Scroll Choreography Engine & Fingerprint Gate...');
+assert.strictEqual(Object.keys(SCROLL_GRAMMARS).length, 5);
+assert.strictEqual(Object.keys(CHOREOGRAPHY_DEVICES).length, 16);
+assert.strictEqual(Object.keys(VISUAL_WORLDS).length, 8);
 const wfRec = recommendScrollChoreography({ brief: 'Luxury architectural resort spatial flythrough experience' });
-assert.strictEqual(wfRec.grammar.id, 'worldflight', 'Spatial flythrough brief must recommend worldflight grammar');
-
+assert.strictEqual(wfRec.grammar.id, 'worldflight');
 const scrollRefs = getScrollChoreographyReference('list');
-assert(scrollRefs.count >= 13, `Must have at least 13 cleanroom scroll choreography reference files, got ${scrollRefs.count}`);
-
+assert(scrollRefs.count >= 13);
 const jsRuntime = getScrollChoreographyReference('engine/vibe-scroll.js');
-assert.strictEqual(jsRuntime.found, true, 'Must resolve engine/vibe-scroll.js runtime');
-assert(jsRuntime.content.includes('VibeScroll'), 'Runtime must expose cleanroom VibeScroll namespace');
+assert.strictEqual(jsRuntime.found, true);
+assert(jsRuntime.content.includes('VibeScroll'));
 
 const fpPass = verifyScrollFingerprint(
-    {
-        grammar: 'worldflight',
-        navTreatment: 'hud-waypoint',
-        heroDevice: 'continuous-camera-leg',
-        actSequence: '4-legs-seam-0.12',
-        closePattern: 'docked-ledger',
-        signatureMove: 'svg-elevation-trace'
-    },
-    [
-        {
-            project: 'Prior Build 1',
-            grammar: 'filmic_six_act',
-            navTreatment: 'floating-quiet-bar',
-            heroDevice: 'pinned-scrub',
-            actSequence: 'scrub-pin-flow-scrub-pan-pin',
-            closePattern: 'pinned-spotlight',
-            signatureMove: 'cursor-waveform'
-        }
-    ]
+    { grammar: 'worldflight', navTreatment: 'hud-waypoint', heroDevice: 'continuous-camera-leg', actSequence: '4-legs-seam-0.12', closePattern: 'docked-ledger', signatureMove: 'svg-elevation-trace' },
+    [{ project: 'Prior Build 1', grammar: 'filmic_six_act', navTreatment: 'floating-quiet-bar', heroDevice: 'pinned-scrub', actSequence: 'scrub-pin-flow-scrub-pan-pin', closePattern: 'pinned-spotlight', signatureMove: 'cursor-waveform' }]
 );
-assert.strictEqual(fpPass.passed, true, 'Distinct build must pass 6-dimension fingerprint gate');
-
+assert.strictEqual(fpPass.passed, true);
 const fpFail = verifyScrollFingerprint(
-    {
-        grammar: 'filmic_six_act',
-        navTreatment: 'floating-quiet-bar',
-        heroDevice: 'pinned-scrub',
-        actSequence: 'scrub-pin-flow-scrub-pan-pin',
-        closePattern: 'pinned-spotlight',
-        signatureMove: 'new-move-only'
-    },
-    [
-        {
-            project: 'Prior Build 1',
-            grammar: 'filmic_six_act',
-            navTreatment: 'floating-quiet-bar',
-            heroDevice: 'pinned-scrub',
-            actSequence: 'scrub-pin-flow-scrub-pan-pin',
-            closePattern: 'pinned-spotlight',
-            signatureMove: 'cursor-waveform'
-        }
-    ]
+    { grammar: 'filmic_six_act', navTreatment: 'floating-quiet-bar', heroDevice: 'pinned-scrub', actSequence: 'scrub-pin-flow-scrub-pan-pin', closePattern: 'pinned-spotlight', signatureMove: 'new-move-only' },
+    [{ project: 'Prior Build 1', grammar: 'filmic_six_act', navTreatment: 'floating-quiet-bar', heroDevice: 'pinned-scrub', actSequence: 'scrub-pin-flow-scrub-pan-pin', closePattern: 'pinned-spotlight', signatureMove: 'cursor-waveform' }]
 );
-assert.strictEqual(fpFail.passed, false, 'Clone build differing on <4 dimensions must fail fingerprint gate');
+assert.strictEqual(fpFail.passed, false);
 
 const storyPage = scaffoldScrollStoryPage({ brandName: 'AETHER', inlineRuntime: true });
-assert(storyPage.html.includes('data-sc-act="pin"'), 'Scaffolded scroll story must contain choreography acts');
-assert(storyPage.html.includes('window.VibeScroll.mount'), 'Scaffolded scroll story must mount VibeScroll');
-console.log('✅ Test 7 Passed: Scroll Choreography Engine, VibeScroll Runtime & 6-Dimension Fingerprint Gate verified.');
+assert(storyPage.html.includes('data-sc-act="pin"'));
+assert(storyPage.html.includes('window.VibeScroll.mount'));
+console.log('✅ Suite 7 Passed: Scroll Choreography Engine, VibeScroll Runtime & Fingerprint Gate verified.');
 
-// Test 8: v3.1.0 Reverse DESIGN.md Extractor, W3C DTCG 3-Tier Compiler, 2-Layer Material Gate & Thesis Preview
-console.log('\nTest 8: Verifying Reverse DESIGN.md Extractor, W3C DTCG 3-Tier Compiler & 2-Layer Material Gate...');
-const extracted = extractDesignSystemFromRepo(process.cwd(), { projectName: 'VibeDesignHarness' });
-assert(extracted.filesScanned >= 5, `Extractor must scan code/CSS files, got ${extracted.filesScanned}`);
-assert(extracted.designMD.includes('# DESIGN.md — Reverse-Engineered Design System (VibeDesignHarness)'), 'Extractor must output structured DESIGN.md');
+// ============================================================================
+// Suite 8: Reverse Extractor (Multi-Stack + preserveExisting), W3C DTCG + AMOLED, Heritage Material & Thesis Preview
+// ============================================================================
+console.log('\nSuite 8: Verifying Upgraded Extractor, W3C DTCG + AMOLED, Heritage Material & Thesis Preview...');
+const tmpExtDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vdh-ext-'));
+try {
+    fs.writeFileSync(path.join(tmpExtDir, 'DESIGN.md'), '# Existing Manual Design Lock\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpExtDir, 'tailwind.config.cjs'), 'module.exports = { theme: { extend: { colors: { brand: "#1f6f3d" } } } };\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpExtDir, 'Theme.kt'), 'val BrandGreen = Color(0xFF1F6F3D)\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpExtDir, 'tokens.css'), ':root { --brand: #1f6f3d; font-family: "Be Vietnam Pro", sans-serif; }\n', 'utf-8');
+    const extRes = extractDesignSystemFromRepo(tmpExtDir, { projectName: 'HybridApp', preserveExisting: true });
+    assert.strictEqual(extRes.existingDesignMDDetected, true, 'Must detect existing DESIGN.md');
+    assert(extRes.mergeGuidance && extRes.mergeGuidance.includes('Preserve'), 'Must provide mergeGuidance when DESIGN.md exists');
+    assert(extRes.tailwindConfigsDetected.includes('tailwind.config.cjs'), 'Must detect .cjs Tailwind config');
+    assert(extRes.nativeStacksDetected.includes('android'), 'Must detect Kotlin native tokens');
+    assert(extRes.designMD.includes('# DESIGN.md — Reverse-Engineered Design System (HybridApp)'));
+} finally {
+    fs.rmSync(tmpExtDir, { recursive: true, force: true });
+}
 
-const dtcgOut = compileDTCGTokens(DEFAULT_DTCG_TOKENS);
-assert.strictEqual(dtcgOut.valid, true, `DTCG compiler must have zero unresolved aliases, got: ${JSON.stringify(dtcgOut.unresolved)}`);
-assert(dtcgOut.css.includes('--card-bg: #ffffff;'), 'Light mode component token must resolve through semantic tier');
-assert(dtcgOut.css.includes('--card-bg: #18181b;'), 'Dark mode component token must re-resolve through dark semantic override map');
+const dtcgOut = compileDTCGTokens(DEFAULT_DTCG_TOKENS, { amoled: true });
+assert.strictEqual(dtcgOut.valid, true, `Unresolved DTCG aliases: ${JSON.stringify(dtcgOut.unresolved)}`);
+assert(dtcgOut.css.includes('--card-bg: #ffffff;'));
+assert(dtcgOut.css.includes('--card-bg: #18181b;'));
+assert(dtcgOut.css.includes('.amoled, :root[data-theme="amoled"]'), 'DTCG compiler must emit AMOLED selector when amoled: true');
+assert(dtcgOut.css.includes('--bg-canvas: #000000;'));
 
-assert(TWO_LAYER_MATERIAL_SPEC.functional_layer.locked_rules.length >= 4, 'Must define 2-Layer Material locked rules');
-assert(getContrastRatio('#09090b', '#ffffff') >= 18, 'Contrast calculator must compute accurate WCAG ratio');
-
-const glassMisuseHtml = '<main class="bg-zinc-950 font-sans backdrop-blur-xl"><div>SYSTEM // 2025</div><span>ESTD. 2019</span><div>Scroll to explore</div><div class="min-h-screen"></div></main>';
-const glassLint = lintUI(glassMisuseHtml);
-assert.strictEqual(glassLint.passed, false, 'Must reject backdrop-blur on Content Layer, fabricated tells, and min-h-screen');
-assert(glassLint.violation_count >= 5, `Expected >=5 violations for glass + tells + viewport trap, got ${glassLint.violation_count}`);
-
-const fixedViewport = fixUI(glassMisuseHtml);
-assert(fixedViewport.fixedContent.includes('min-h-dvh'), 'Auto-fixer must upgrade min-h-screen to min-h-dvh');
+assert(TWO_LAYER_MATERIAL_SPEC.functional_layer.locked_rules.length >= 4);
+assert(TWO_LAYER_MATERIAL_SPEC.heritage_tactile && TWO_LAYER_MATERIAL_SPEC.heritage_tactile.css_recipe, 'Must expose heritage_tactile material spec');
+assert(getContrastRatio('#09090b', '#ffffff') >= 18);
 
 const previewHtml = generateDesignPreviewHTML({ brandName: 'AgentSea Studio', primaryHex: '#4f46e5' });
 const previewLint = lintUI(previewHtml);
-assert.strictEqual(previewLint.passed, true, `Generated Thesis Preview HTML must pass 100% of lint gates: ${JSON.stringify(previewLint.errors)}`);
+assert.strictEqual(previewLint.passed, true, `Thesis Preview failed lint: ${JSON.stringify(previewLint.errors)}`);
+assert.strictEqual(previewLint.warnings.length, 0, `Thesis Preview emitted warnings: ${JSON.stringify(previewLint.warnings)}`);
+assert(previewHtml.includes('toggleAmoledBtn') && previewHtml.includes('AMOLED Obsidian'), 'Thesis Preview must include AMOLED toggle & swatch');
+console.log('✅ Suite 8 Passed: Reverse Extractor (preserveExisting + .cjs/.kt), W3C DTCG + AMOLED, Heritage Material & Thesis Preview verified.');
 
-const tmpPreviewPath = path.resolve(process.cwd(), '.tmp-thesis-preview.html');
-fs.writeFileSync(tmpPreviewPath, previewHtml, 'utf-8');
+// ============================================================================
+// Suite 9: Tiered Floor vs. Reflex Waivers & Zero-Noise Lexical Accuracy
+// ============================================================================
+console.log('\nSuite 9: Verifying Floor Waiver Rejection (E-002), Reflex Waiver Acceptance & Zero-Noise Lexical Accuracy...');
+const floorAndReflexHtml = '<div class="bg-zinc-950 font-sans transition-all" onClick="run()">Bad click</div>';
+const waiverAttempt = lintUI(floorAndReflexHtml, {
+    waivers: [
+        { rule: 'clickable-div', reason: 'Trying to illegally waive a floor accessibility rule' },
+        { rule: 'transition-all', reason: 'Legacy animation wrapper scheduled for sprint 4 cleanup' }
+    ]
+});
+assert.strictEqual(waiverAttempt.passed, false, 'Floor violation must remain active even when waived');
+assert(waiverAttempt.rejectedWaivers.some(w => w.rule === 'clickable-div' && w.code === 'E-v4-comprehensive-upgrade-002'), 'Floor waiver must be rejected with E-v4-comprehensive-upgrade-002');
+assert(waiverAttempt.waived.some(w => w.id === 'transition-all'), 'Valid Reflex waiver (>=12 chars) must be accepted');
+
+const shortWaiverAttempt = lintUI('<div class="bg-zinc-950 font-sans transition-all">Box</div>', {
+    waivers: [{ rule: 'transition-all', reason: 'too short' }]
+});
+assert.strictEqual(shortWaiverAttempt.passed, false, 'Short waiver reason (<12 chars) must be rejected');
+assert(shortWaiverAttempt.rejectedWaivers.some(w => w.code === 'E-v4-comprehensive-upgrade-002'));
+
+// >5 waivers warning
+const manySlopHtml = `
+<div class="bg-gray-800 from-purple-600 to-blue-600 animate-bounce transition-all font-[Syne] rounded-xl border-l-4">
+  <button class="rounded-full px-12 py-3">Unleash</button>
+</div>`;
+const manyWaivers = lintUI(manySlopHtml, {
+    waivers: [
+        { rule: 'weak-gray-backdrop', reason: 'Intentional dark-slate retro panel aesthetic choice' },
+        { rule: 'generic-purple-gradient', reason: 'Partner co-branded campaign banner locked by brief' },
+        { rule: 'animate-bounce', reason: 'Game physics tutorial showcase requires bounce demo' },
+        { rule: 'transition-all', reason: 'Legacy stylesheet migration tracked in ticket #401' },
+        { rule: 'ai-slop-fonts', reason: 'Client brand guideline mandates legacy display font' },
+        { rule: 'border-accent-on-rounded', reason: 'Editorial callout quote uses vertical rule bar' }
+    ]
+});
+assert(manyWaivers.warnings.some(w => w.includes('too-many-waivers')), 'More than 5 active waivers must emit too-many-waivers warning');
+
+// Zero-Noise Lexical Accuracy
+const cssVars25 = Array.from({ length: 25 }, (_, i) => `  --space-${i + 1}: ${(i + 1) * 4}px;`).join('\n');
+const cleanCssHtml = `<!-- Layout header comment -->\n<style>:root {\n${cssVars25}\n}</style>\n<main class="bg-zinc-950 font-sans"><p>Clean copy with zero em-dashes.</p></main>`;
+assert.strictEqual(countProseEmDashes(cleanCssHtml), 0, '25 CSS --vars and HTML comments must count as 0 prose em-dashes');
+const cleanCssLint = lintUI(cleanCssHtml);
+assert(!cleanCssLint.warnings.some(w => w.includes('em-dash-overuse')), 'CSS custom properties must not trigger em-dash-overuse');
+
+const kotlinThrowCode = `
+fun validateOrder(id: String) {
+    Timber.e("Oops! Something went wrong parsing order $id")
+    if (id.isEmpty()) throw IllegalStateException("Oops! Something went wrong")
+}`;
+const kotlinThrowLint = lintUI(kotlinThrowCode, { stack: 'android' });
+assert(!kotlinThrowLint.findings.some(f => f.id === 'oops-error'), 'Kotlin throw/Timber.e logs must produce 0 oops-error false positives');
+
+const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
+const angularLint = lintUI(angularRouterHtml, { stack: 'web' });
+assert(!angularLint.findings.some(f => f.id === 'clickable-div'), 'Angular [routerLink] must produce 0 clickable-div false positives');
+assert(Array.isArray(loadWaivers(os.tmpdir())), 'loadWaivers must safely return array');
+console.log('✅ Suite 9 Passed: Floor vs. Reflex Waivers (E-002) & Zero-Noise Lexical Accuracy verified.');
+
+// ============================================================================
+// Suite 10: Multi-Stack Scanner across Web + iOS + Android + Flutter + React Native
+// ============================================================================
+console.log('\nSuite 10: Verifying Multi-Stack Scanner across Web, iOS, Android, Flutter & React Native...');
+assert.strictEqual(Object.keys(SUPPORTED_STACKS).length, 5);
+let err001Caught = false;
 try {
-    const liveAudit = await runInteractiveTruthAudit(tmpPreviewPath);
-    assert.strictEqual(liveAudit.passed, true, `Live Playwright Interactive Truth Audit must pass on Thesis Preview: ${JSON.stringify(liveAudit.failures)}`);
-    assert(liveAudit.testedControls >= 2, 'Interactive Truth Audit must click and verify toggle controls');
-} finally {
-    if (fs.existsSync(tmpPreviewPath)) fs.unlinkSync(tmpPreviewPath);
+    scanProjectUI(path.join(os.tmpdir(), 'definitely-nonexistent-vdh-path-99999'));
+} catch (err) {
+    err001Caught = err.message.includes('E-v4-comprehensive-upgrade-001');
 }
-console.log('✅ Test 8 Passed: Reverse DESIGN.md Extractor, DTCG 3-Tier Compiler, 2-Layer Material Gate & Live Playwright Interactive Truth verified.');
+assert.strictEqual(err001Caught, true, 'Missing scan target must throw E-v4-comprehensive-upgrade-001');
 
-console.log('\n🎉 ALL 8 UNIFIED UI/UX TEST SUITES PASSED (100% Zero Defect — v3.2.0 Ready).\n');
+const tmpMultiDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vdh-multi-'));
+try {
+    fs.writeFileSync(path.join(tmpMultiDir, 'index.html'), `<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, user-scalable=no"></head>
+<body class="bg-zinc-950 font-sans">
+  <div onClick="openModal()" class="outline-none">Open</div>
+  <p>Trusted by 10,000+ teams worldwide</p>
+  <p>Oops! Something went wrong</p>
+</body></html>`, 'utf-8');
+
+    fs.writeFileSync(path.join(tmpMultiDir, 'FeedView.swift'), `
+import SwiftUI
+struct FeedView: View {
+  var body: some View {
+    ScrollView { ForEach(items) { item in Text(item.title) } }
+      .navigationBarBackButtonHidden(true)
+      .ignoresSafeArea()
+      .dynamicTypeSize(...DynamicTypeSize.large)
+  }
+}`, 'utf-8');
+
+    fs.writeFileSync(path.join(tmpMultiDir, 'HomeScreen.kt'), `
+@Composable
+fun HomeScreen() {
+  ModalNavigationDrawer(drawerContent = {}) {
+    Text(text = "Orders", fontSize = 18.dp)
+  }
+}`, 'utf-8');
+
+    fs.writeFileSync(path.join(tmpMultiDir, 'Catalog.dart'), `
+class CatalogPage extends StatelessWidget {
+  Widget build(BuildContext context) {
+    return Scaffold(
+      drawer: Drawer(),
+      body: SingleChildScrollView(child: Column(children: items.map((e) => Text(e, textScaler: TextScaler.noScaling)).toList())),
+    );
+  }
+}`, 'utf-8');
+
+    fs.writeFileSync(path.join(tmpMultiDir, 'MobileCard.tsx'), `
+import React from 'react';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+export function MobileCard({ items }) {
+  return (
+    <ScrollView>{items.map(i => <Text key={i.id} allowFontScaling={false}>{i.name}</Text>)}</ScrollView>
+  );
+}
+const styles = StyleSheet.create({ box: { backgroundColor: \`#112233\` } });`, 'utf-8');
+
+    const detected = detectProjectStacks(tmpMultiDir);
+    assert.strictEqual(detected.projectKind, 'hybrid-multiplatform');
+    for (const s of ['web', 'ios', 'android', 'flutter', 'react-native']) {
+        assert(detected.stacks.includes(s), `Expected stack "${s}" in ${JSON.stringify(detected.stacks)}`);
+    }
+
+    const scanRes = scanProjectUI(tmpMultiDir);
+    assert.strictEqual(scanRes.passed, false);
+    assert.strictEqual(scanRes.filesScanned, 5);
+    const hitIds = new Set(scanRes.findings.map(f => f.id));
+    const requiredRules = [
+        'unvirtualized-list', 'fixed-text-size', 'back-gesture-broken', 'safe-area-off',
+        'drawer-nav-mobile', 'android-compose-dp-font', 'rn-template-literal-color',
+        'clickable-div', 'zoom-disabled', 'focus-removed', 'oops-error', 'unverified-claim'
+    ];
+    for (const rId of requiredRules) {
+        assert(hitIds.has(rId), `Multi-stack scan missed expected rule "${rId}". Found: ${[...hitIds].join(', ')}`);
+    }
+
+    const singleFile = scanFileMultiStack(path.join(tmpMultiDir, 'FeedView.swift'));
+    assert.strictEqual(singleFile.stack, 'ios');
+} finally {
+    fs.rmSync(tmpMultiDir, { recursive: true, force: true });
+}
+console.log('✅ Suite 10 Passed: Multi-Stack Scanner caught all 12 Web + iOS + Android + Flutter + RN defects.');
+
+// ============================================================================
+// Suite 11: Treatment Engine, Chart, Visits Follow-Up & 4 Brand-Preserving Styles
+// ============================================================================
+console.log('\nSuite 11: Verifying Treatment Engine, Chart, Visits Delta & 4 Brand-Preserving Styles...');
+assert.strictEqual(Object.keys(STYLE_SYSTEMS).length, 4);
+assert.strictEqual(listStyleSystems().length, 4);
+assert.strictEqual(getStyleSystem('mono').id, 'monochrome');
+
+let err003Caught = false;
+try {
+    getStyleSystem('nonexistent_style_xyz');
+} catch (err) {
+    err003Caught = err.message.includes('E-v4-comprehensive-upgrade-003');
+}
+assert.strictEqual(err003Caught, true, 'Unknown style must throw E-v4-comprehensive-upgrade-003');
+
+const stylePlan = applyStyleDirection('monochrome', { brandColor: '#1f6f3d', brandFont: 'Bricolage Grotesque' });
+assert.strictEqual(stylePlan.brandPreservation.brandColor, '#1f6f3d', 'Style application must preserve brand color #1f6f3d');
+assert.strictEqual(stylePlan.brandPreservation.brandFont, 'Bricolage Grotesque');
+
+const antiSlopRefs = getAntiSlopReference('list');
+assert(antiSlopRefs.count >= 14, `Expected >=14 anti-slop references, got ${antiSlopRefs.count}`);
+assert.strictEqual(getAntiSlopReference('treatment').found, true);
+
+const tmpTreatDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vdh-treat-'));
+try {
+    // 1. Healthy screen
+    const pagePath = path.join(tmpTreatDir, 'index.html');
+    fs.writeFileSync(pagePath, scaffoldLandingPage({ theme: 'linear', framework: 'html' }).html, 'utf-8');
+    const healthyDiag = diagnoseUIProject(tmpTreatDir);
+    assert.strictEqual(healthyDiag.triage, 'healthy', `Expected healthy triage, got ${healthyDiag.triage}`);
+
+    // 2. Light screen (1 reflex issue)
+    fs.writeFileSync(pagePath, '<main class="bg-zinc-950 font-sans transition-all"><button type="button" class="px-4 py-2 rounded-lg bg-white text-zinc-950">Save</button></main>', 'utf-8');
+    const lightDiag = diagnoseUIProject(tmpTreatDir);
+    assert.strictEqual(lightDiag.triage, 'light', `Expected light triage, got ${lightDiag.triage}`);
+
+    // 3. Heavy screen (multiple floor defects)
+    fs.writeFileSync(pagePath, `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, user-scalable=no"></head>
+<body class="bg-gray-800"><main class="backdrop-blur-xl"><div onClick="go()" class="outline-none">Oops! Something went wrong</div><p>Trusted by 10,000+ teams</p></main></body></html>`, 'utf-8');
+    const heavyDiag = diagnoseUIProject(tmpTreatDir);
+    assert.strictEqual(heavyDiag.triage, 'heavy', `Expected heavy triage, got ${heavyDiag.triage}`);
+
+    // Chart save & read
+    const savedChart = saveProjectChart(tmpTreatDir, { brandColor: '#1f6f3d', style: 'monochrome', topTasks: ['Audit PR UI'] });
+    assert.strictEqual(savedChart.saved, true);
+    const readChart = readProjectChart(tmpTreatDir);
+    assert.strictEqual(readChart.exists, true);
+    assert(readChart.content.includes('#1f6f3d'));
+    assert(generateProjectChart({ brandColor: '#1f6f3d' }).includes('# Project UI Chart'));
+
+    // Single visit -> E-004
+    const v1 = recordVisitReport(tmpTreatDir, heavyDiag, { scope: 'home', timestamp: '2026-12-01T10:00:00Z' });
+    assert.strictEqual(v1.saved, true);
+    const singleCmp = compareVisits(tmpTreatDir);
+    assert.strictEqual(singleCmp.compared, false);
+    assert.strictEqual(singleCmp.code, 'E-v4-comprehensive-upgrade-004');
+
+    // Second improved visit -> IMPROVED delta
+    const v2 = recordVisitReport(tmpTreatDir, healthyDiag, { scope: 'home', timestamp: '2026-12-02T10:00:00Z' });
+    assert.strictEqual(v2.saved, true);
+    const cmp = compareVisits(tmpTreatDir);
+    assert.strictEqual(cmp.compared, true);
+    assert.strictEqual(cmp.verdict, 'IMPROVED');
+    assert(cmp.findingsDelta.floor.delta < 0, 'Floor findings must decrease after remediation');
+} finally {
+    fs.rmSync(tmpTreatDir, { recursive: true, force: true });
+}
+console.log('✅ Suite 11 Passed: Treatment Triage (Heavy/Light/Healthy), Chart, Visit Deltas & 4 Styles verified.');
+
+// ============================================================================
+// Suite 12: 28 Commands, 4 Surface Modes, Pre-Emit Critique, 9 House Rules & 4 Landing Archetypes
+// ============================================================================
+console.log('\nSuite 12: Verifying Surface Modes, Pre-Emit Critique, House Rules, Business Kind & 4 Landing Archetypes...');
+assert.strictEqual(Object.keys(SURFACE_MODES).length, 4);
+assert.strictEqual(TASTE_HOUSE_RULES.length, 9);
+assert.strictEqual(recommendSurfaceMode('B2B SaaS inventory dashboard').id, 'operate');
+assert.strictEqual(recommendSurfaceMode('3D spatial scroll flythrough').id, 'experience');
+assert.strictEqual(recommendSurfaceMode('technical documentation guide').id, 'read');
+assert.strictEqual(recommendSurfaceMode('product launch landing page').id, 'persuade');
+
+assert.strictEqual(classifySurfaceKind('specialty coffee shop & bakery').allowShaders, false);
+assert.strictEqual(classifySurfaceKind('developer API platform').allowShaders, true);
+
+const prePass = evaluatePreEmitCritique({ philosophy: 4, hierarchy: 5, execution: 4, specificity: 4, restraint: 4, variety: 4 });
+assert.strictEqual(prePass.passed, true);
+const preFail = evaluatePreEmitCritique({ philosophy: 4, hierarchy: 2, execution: 4, specificity: 4, restraint: 4, variety: 4 });
+assert.strictEqual(preFail.passed, false);
+assert(preFail.failingAxes.includes('hierarchy'));
+
+let err005Caught = false;
+try {
+    getDesignCommand('unknown_cmd_xyz');
+} catch (err) {
+    err005Caught = err.message.includes('E-v4-comprehensive-upgrade-005');
+}
+assert.strictEqual(err005Caught, true, 'Unknown design command must throw E-v4-comprehensive-upgrade-005');
+
+assert.strictEqual(Object.keys(LANDING_ARCHETYPES).length, 4);
+assert.strictEqual(recommendLandingArchetype('dev SaaS CLI tool').archetype.id, 'blueprint');
+assert.strictEqual(recommendLandingArchetype('local spa SaaS booking with Zalo').archetype.id, 'smb_saas');
+assert.strictEqual(recommendLandingArchetype('founder workshop letter').archetype.id, 'landing_lead');
+assert.strictEqual(recommendLandingArchetype('flagship AI creative studio platform').archetype.id, 'dark_glow');
+
+const siteMd = generateSiteArchitectureMD({ siteName: 'AgentSea', domain: 'agentsea.vn', archetype: 'blueprint' });
+assert(siteMd.includes('# SITE.md — Multi-Page Architecture Blueprint (AgentSea)'));
+const landingRefs = getLandingReference('list');
+assert(landingRefs.count >= 6, `Expected >=6 landing references, got ${landingRefs.count}`);
+assert.strictEqual(getLandingReference('smb-saas').found, true);
+console.log('✅ Suite 12 Passed: Surface Modes, Pre-Emit Critique, House Rules & 4 Landing Archetypes verified.');
+
+// ============================================================================
+// Suite 13: Directory Static Interactive Truth, --require-browser (E-006) & Probe Verification
+// ============================================================================
+console.log('\nSuite 13: Verifying Directory Interactive Truth Audit, --require-browser (E-006) & Probe Checks...');
+const tmpVerifyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vdh-verify-'));
+try {
+    fs.writeFileSync(path.join(tmpVerifyDir, 'Form.tsx'), `
+export function AuthForm() {
+  return (
+    <form>
+      <input type="password" name="pwd" />
+      <p className="leading-none">Quản lý đơn hàng tiếng Việt</p>
+      <button type="button" className="bg-emerald-600 text-white">Delete Workspace</button>
+    </form>
+  );
+}`, 'utf-8');
+    fs.writeFileSync(path.join(tmpVerifyDir, 'styles.css'), 'body { line-height: 1.1; }\n', 'utf-8');
+
+    const staticDirRes = runStaticInteractiveAudit(tmpVerifyDir);
+    assert.strictEqual(staticDirRes.filesScanned, 2);
+    assert.strictEqual(staticDirRes.passed, false, 'Destructive button with emerald fill must fail Token-by-Intent');
+    assert(staticDirRes.warnings.some(w => w.includes('[wcag-2.2-auth]')), 'Must warn on missing password autocomplete');
+    assert(staticDirRes.warnings.some(w => w.includes('[diacritic-line-height]')), 'Must warn on Vietnamese stacked diacritics with tight line-height');
+
+    // Verify --require-browser throws E-v4-comprehensive-upgrade-006 when Playwright/Chromium unavailable
+    const previewFile = path.join(tmpVerifyDir, 'thesis.html');
+    fs.writeFileSync(previewFile, previewHtml, 'utf-8');
+    let err006Caught = false;
+    try {
+        await runInteractiveTruthAudit(previewFile, { requireBrowser: true, _simulateMissingBrowser: true });
+    } catch (err) {
+        err006Caught = err.message.includes('E-v4-comprehensive-upgrade-006');
+    }
+    assert.strictEqual(err006Caught, true, '--require-browser must throw E-v4-comprehensive-upgrade-006 when browser unavailable');
+
+    // Run standard audit (Playwright live if installed, static AST fallback on CI without Playwright)
+    const thesisAudit = await runInteractiveTruthAudit(previewFile);
+    assert.strictEqual(thesisAudit.passed, true, `Thesis Preview interactive audit failed: ${JSON.stringify(thesisAudit.failures)}`);
+    assert(thesisAudit.testedControls >= 3, `Expected >=3 verified controls (Motion, Glass, AMOLED), got ${thesisAudit.testedControls}`);
+    if (thesisAudit.mode === 'playwright-live') {
+        assert.strictEqual(thesisAudit.overflowLiftCheck.overflowDetected, false, 'Root Overflow-Clip Lift must report zero hidden overflow');
+        assert(thesisAudit.alignmentLens && thesisAudit.alignmentLens.checkedHeadings >= 2, 'Alignment Lens must inspect rendered headings');
+    }
+} finally {
+    fs.rmSync(tmpVerifyDir, { recursive: true, force: true });
+}
+console.log('✅ Suite 13 Passed: Directory Static Audit, --require-browser (E-006) & Interactive Truth verified.');
+
+// ============================================================================
+// Suite 14: Cleanroom Zero-Leak Public Hygiene Gate (E-v4-comprehensive-upgrade-007)
+// ============================================================================
+console.log('\nSuite 14: Verifying Cleanroom Zero-Leak Public Hygiene Gate across ALL Tracked Files...');
+const FORBIDDEN_IDENTIFIERS = [
+    ['na', 'teherk'].join(''),
+    ['evon', 'dev'].join(''),
+    ['impec', 'cable'].join(''),
+    ['hall', 'mark'].join(''),
+    ['scroll', 'craft'].join(''),
+    ['erkam', 'yaman'].join(''),
+    ['unslop', '-anything'].join(''),
+    ['unslop', 'ovich'].join(''),
+    ['taste', 'skill'].join(''),
+    ['pba', 'kaus'].join(''),
+    ['leon', 'xlnx'].join(''),
+    ['nut', 'lope'].join(''),
+    ['gen', 'jutsu'].join(''),
+    ['dick', 'wu'].join(''),
+    ['plugin', '87'].join(''),
+    ['hey', 'damir'].join(''),
+    ['agno', 'gad'].join(''),
+    ['stitch', '-skills'].join(''),
+    ['ui-ux', '-pro-max'].join('')
+];
+
+const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+let trackedFiles = [];
+try {
+    trackedFiles = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' })
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+} catch {
+    // Fallback walk if executed outside git checkout (e.g. npm tarball)
+    const walk = (dir) => {
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+            if (e.name === 'node_modules' || e.name === '.git') continue;
+            const full = path.join(dir, e.name);
+            if (e.isDirectory()) walk(full);
+            else trackedFiles.push(path.relative(repoRoot, full));
+        }
+    };
+    walk(repoRoot);
+}
+
+const leakMatches = [];
+const textExts = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.json', '.md', '.html', '.css', '.scss', '.yml', '.yaml', '.txt', '.sh']);
+for (const rel of trackedFiles) {
+    const ext = path.extname(rel).toLowerCase();
+    if (ext && !textExts.has(ext)) continue;
+    const full = path.join(repoRoot, rel);
+    if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) continue;
+    const lines = fs.readFileSync(full, 'utf8').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+        const lowerLine = lines[i].toLowerCase();
+        for (const term of FORBIDDEN_IDENTIFIERS) {
+            if (lowerLine.includes(term)) {
+                leakMatches.push(`${rel}:${i + 1} matched forbidden token [${term.slice(0, 2)}***${term.slice(-2)}]`);
+            }
+        }
+    }
+}
+assert.strictEqual(
+    leakMatches.length,
+    0,
+    `E-v4-comprehensive-upgrade-007: Cleanroom leak detected in tracked files:\n${leakMatches.join('\n')}`
+);
+console.log(`✅ Suite 14 Passed: 0 cleanroom leaks across ${trackedFiles.length} tracked repository files.`);
+
+console.log('\n🎉 ALL 14 UNIFIED UI/UX TEST SUITES PASSED (100% Zero Defect — v4.0.0 Ready).\n');

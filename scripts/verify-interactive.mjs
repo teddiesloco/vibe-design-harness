@@ -209,8 +209,11 @@ export async function runInteractiveTruthAudit(target, options = {}) {
         : pathToFileURL(path.resolve(target)).href;
 
     let browser;
+    const launchOpts = { headless: true };
+    const execPath = options.executablePath || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+    if (execPath) launchOpts.executablePath = execPath;
     try {
-        browser = await playwright.chromium.launch({ headless: true });
+        browser = await playwright.chromium.launch(launchOpts);
     } catch (err) {
         if (requireBrowser) {
             throw new Error(`E-v4-comprehensive-upgrade-006: Chromium failed to launch under --require-browser: ${err.message}`);

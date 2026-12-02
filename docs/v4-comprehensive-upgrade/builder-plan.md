@@ -13,7 +13,7 @@ Skills: ags-plan, ags-advise, ags-fable-thinking, ags-vibe, ags-context-engineer
 ## Phase 2 — Frontend UX/UI
 
 Agents: ui-ux-designer
-Skills: ags-frontend-design, ags-ui-ux-pro-max, ags-ui-styling, ags-frontend-development, ags-page-builder, ags-react-best-practices, ags-tanstack, ags-preview
+Skills: ags-frontend-design, vibe-design-harness, ags-ui-styling, ags-frontend-development, ags-page-builder, ags-react-best-practices, ags-tanstack, ags-preview
 
 - [ ] Build screen main (docs/v4-comprehensive-upgrade/ascii-screen/main.md) with Loading/Empty/Error/Populated states
 
