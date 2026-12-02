@@ -1327,20 +1327,7 @@ export function checkFile(filePathOrContent, options = {}) {
         waiverMap.set(ruleId, w);
     }
 
-    if (inlineIgnores.has('*') && activeOptions.allowWildcardIgnore !== false) {
-        return {
-            file: filePath,
-            scope,
-            success: true,
-            passed: true,
-            errors: [],
-            warnings: [],
-            findings: [],
-            waived: [],
-            rejectedWaivers: [],
-            violation_count: 0
-        };
-    }
+    const wildcardIgnore = inlineIgnores.has('*') && activeOptions.allowWildcardIgnore !== false;
 
     const errors = [];
     const warnings = [];
@@ -1381,7 +1368,7 @@ export function checkFile(filePathOrContent, options = {}) {
         if (!rule.pattern.test(targetText)) continue;
 
         const idLower = (rule.id || '').toLowerCase();
-        const inlineIgnored = Boolean(rule.id && inlineIgnores.has(idLower));
+        const inlineIgnored = Boolean((rule.id && inlineIgnores.has(idLower)) || wildcardIgnore);
         const recordWaiver = waiverMap.get(idLower);
 
         if (inlineIgnored || recordWaiver) {
@@ -1390,7 +1377,9 @@ export function checkFile(filePathOrContent, options = {}) {
                     rule: rule.id,
                     tier: 'floor',
                     code: 'E-v4-comprehensive-upgrade-002',
-                    reason: 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
+                    reason: wildcardIgnore && !(rule.id && inlineIgnores.has(idLower)) && !recordWaiver
+                        ? 'Floor rules cannot be bypassed by wildcard vibe-disable *; fix the underlying accessibility, truthfulness, material, or safety defect.'
+                        : 'Floor rules are non-waivable; fix the underlying accessibility, truthfulness, material, or safety defect.'
                 });
             } else if (recordWaiver && String(recordWaiver.reason || '').trim().length < 12) {
                 rejectedWaivers.push({
@@ -1404,7 +1393,7 @@ export function checkFile(filePathOrContent, options = {}) {
                     id: rule.id,
                     scope: rule.scope,
                     tier,
-                    reason: recordWaiver ? recordWaiver.reason : 'Inline vibe-disable directive'
+                    reason: recordWaiver ? recordWaiver.reason : (wildcardIgnore ? 'Inline wildcard vibe-disable * directive' : 'Inline vibe-disable directive')
                 });
                 continue;
             }
@@ -1425,19 +1414,19 @@ export function checkFile(filePathOrContent, options = {}) {
         }
     }
 
-    if (waived.length > 5) {
+    if (waived.length > 5 && !wildcardIgnore) {
         warnings.push(`⚠️ WARN [too-many-waivers]: ${waived.length} active waivers (>5). Document intentional style choices in DESIGN.md or fix the underlying defects.`);
     }
 
     // Editorial em-dash saturation check (CSS --vars and HTML comments excluded)
-    if (scope === 'all' || scope === 'copy') {
+    if ((scope === 'all' || scope === 'copy') && !wildcardIgnore) {
         const emDashCount = countProseEmDashes(content);
         if (emDashCount >= 12 && !inlineIgnores.has('em-dash-overuse') && !waiverMap.has('em-dash-overuse')) {
             warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
         }
     }
 
-    if (!stack || stack === 'web' || stack === 'all') {
+    if ((!stack || stack === 'web' || stack === 'all') && !wildcardIgnore) {
         for (const { pattern, message } of REQUIRED_PATTERNS) {
             if (!pattern.test(content)) {
                 warnings.push(`⚠️ WARN: ${message}`);

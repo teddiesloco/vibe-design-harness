@@ -131,8 +131,9 @@ export function evaluatePreEmitCritique(scores = {}, notes = {}) {
     const failingAxes = [];
 
     for (const axis of axes) {
-        const val = Number(scores[axis]);
-        const clamped = Number.isFinite(val) ? Math.max(1, Math.min(5, Math.round(val))) : 0;
+        const raw = scores[axis];
+        const val = raw === undefined || raw === null || raw === '' ? NaN : Number(raw);
+        const clamped = Number.isFinite(val) ? Math.max(0, Math.min(5, Number(val.toFixed(2)))) : 0;
         normalized[axis] = clamped;
         if (clamped < 3) failingAxes.push(axis);
     }

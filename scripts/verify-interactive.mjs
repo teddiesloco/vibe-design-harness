@@ -426,7 +426,8 @@ export async function runInteractiveTruthAudit(target, options = {}) {
     }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isDirectRun) {
     const cliArgs = process.argv.slice(2);
     const target = cliArgs.find(a => !a.startsWith('--'));
     const asJson = cliArgs.includes('--json');
@@ -456,7 +457,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
             process.exit(res.passed ? 0 : 1);
         })
         .catch(err => {
-            console.error(`❌ Error: ${err.message}`);
+            if (asJson) {
+                const codeMatch = String(err.message || '').match(/E-v4-comprehensive-upgrade-\d{3}/);
+                console.log(JSON.stringify({
+                    passed: false,
+                    mode: requireBrowser ? 'playwright-live' : 'error',
+                    code: codeMatch ? codeMatch[0] : null,
+                    error: err.message
+                }, null, 2));
+            } else {
+                console.error(`❌ Error: ${err.message}`);
+            }
             process.exit(1);
         });
 }

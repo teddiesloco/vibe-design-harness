@@ -310,6 +310,7 @@ assert(dtcgOut.css.includes('--bg-canvas: #000000;'));
 
 assert(TWO_LAYER_MATERIAL_SPEC.functional_layer.locked_rules.length >= 4);
 assert(TWO_LAYER_MATERIAL_SPEC.heritage_tactile && TWO_LAYER_MATERIAL_SPEC.heritage_tactile.css_recipe, 'Must expose heritage_tactile material spec');
+assert.strictEqual(getContrastRatio('#000000', '#ffffff'), 21, 'Black/white WCAG contrast ratio must be exactly 21:1');
 assert(getContrastRatio('#09090b', '#ffffff') >= 18);
 
 const previewHtml = generateDesignPreviewHTML({ brandName: 'AgentSea Studio', primaryHex: '#4f46e5' });
@@ -333,6 +334,10 @@ const waiverAttempt = lintUI(floorAndReflexHtml, {
 assert.strictEqual(waiverAttempt.passed, false, 'Floor violation must remain active even when waived');
 assert(waiverAttempt.rejectedWaivers.some(w => w.rule === 'clickable-div' && w.code === 'E-v4-comprehensive-upgrade-002'), 'Floor waiver must be rejected with E-v4-comprehensive-upgrade-002');
 assert(waiverAttempt.waived.some(w => w.id === 'transition-all'), 'Valid Reflex waiver (>=12 chars) must be accepted');
+
+const wildcardFloorAttempt = lintUI('<!-- vibe-disable * --><img src="photo.jpg">');
+assert.strictEqual(wildcardFloorAttempt.passed, false, 'Wildcard vibe-disable * must never bypass a floor finding');
+assert(wildcardFloorAttempt.rejectedWaivers.some(w => w.rule === 'img-no-alt' && w.code === 'E-v4-comprehensive-upgrade-002'), 'Wildcard floor bypass must be rejected with E-v4-comprehensive-upgrade-002');
 
 const shortWaiverAttempt = lintUI('<div class="bg-zinc-950 font-sans transition-all">Box</div>', {
     waivers: [{ rule: 'transition-all', reason: 'too short' }]
@@ -555,6 +560,9 @@ assert.strictEqual(prePass.passed, true);
 const preFail = evaluatePreEmitCritique({ philosophy: 4, hierarchy: 2, execution: 4, specificity: 4, restraint: 4, variety: 4 });
 assert.strictEqual(preFail.passed, false);
 assert(preFail.failingAxes.includes('hierarchy'));
+const preDecimalFail = evaluatePreEmitCritique({ philosophy: 2.9, hierarchy: 4, execution: 4, specificity: 4, restraint: 4, variety: 4 });
+assert.strictEqual(preDecimalFail.passed, false, 'Decimal axis score below 3 (2.9) must fail before rounding');
+assert(preDecimalFail.failingAxes.includes('philosophy'));
 
 let err005Caught = false;
 try {
