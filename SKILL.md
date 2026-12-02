@@ -1,68 +1,72 @@
 ---
 name: vibe-design-harness
-description: "Use when designing UI/UX, dashboards, web apps, mobile app prototypes (iOS/Android/React Native/Flutter), landing pages, scrollytelling experiences, forms, or tables. Enforces the Cleanroom 10-Face App Dashboard & 9-Face Mobile Prototype Architecture (97 specs), 60fps Scroll Choreography Engine (5 grammars, 16 devices, VibeScroll runtime), Reverse DESIGN.md Extractor, W3C DTCG 3-Tier Token Compiler, 2-Layer Material Discipline, 14 Brand Themes, 40+ Gate Anti-Slop Linter, and Interactive Truth Verifier."
+description: "Use when designing, auditing, or remediating UI/UX across Web (React/Next/Vue/Svelte/Astro/Angular/HTML/CSS) and Native Mobile (iOS SwiftUI/UIKit, Android Compose/XML, Flutter, React Native). Enforces 130+ tiered Floor/Reflex/Advisory anti-slop gates, 5-axis Treatment/Chart/Visits & 4 Brand-Preserving Style Systems, 28 Design Commands + 4 Surface Modes + Pre-Emit Critique, 4 Landing Archetypes + 17 Themes (AMOLED), 10 Web + 9 Mobile App Faces (117+ Cleanroom Specs), 60fps Scroll Choreography, Reverse DESIGN.md & W3C DTCG Compiler, Alignment Lens Interactive Truth & 27 MCP Tools."
 ---
 
-# VibeDesign-Harness (v3.2.0) — Pure UI/UX Engineering System
+# VibeDesign-Harness (v4.0.0) — Pure Multi-Stack UI/UX Engineering System
 
-> **Single-Purpose UI/UX Engine:** Unifies **App, Dashboard & Mobile Prototype Architecture** (10 Web Dashboard Faces · 9 Mobile App Faces · 6 Mobile Tab Bar Styles · 12 Screen Content Layouts · 12 Industry Palettes · 97 Reference Specs), **60fps Scroll Choreography** (5 Scroll Grammars · 16 `data-sc-*` Devices · 8 Visual Worlds · `vibe-scroll.js`/`.css`), **Reverse DESIGN.md Extractor & W3C DTCG 3-Tier Token Compiler**, **2-Layer Spatial Material Discipline (Liquid Glass vs. Opaque Content)**, **Landing Page & Design System Tokens** (14 Themes · 12 Post-Processing Flows · Vietnamese Font Guard), and **40+ Gate Anti-Slop Linter + Interactive Truth & Live Playwright DOM/Mobile Probe**.
+> **Single-Purpose 6-Pillar UI/UX Engine:** Unifies **130+ Tiered Multi-Stack Anti-Slop Gates** (`floor` / `reflex` / `advisory` across 14 scopes covering Web + iOS + Android + Flutter + React Native), **5-Axis Remediation, Project Chart, Visit Tracking & 4 Brand-Preserving Style Systems** (`material_you`, `ios_native`, `monochrome`, `editorial`), **28 Design Commands + 4 Surface Modes + Pre-Emit 6-Axis Critique**, **4 Landing Archetypes + 17 Themes (`amoled_obsidian`) + `SITE.md`**, **10 Web + 9 Mobile App Faces (`97+` Specs)**, **60fps Scroll Choreography (`VibeScroll`)**, and **Reverse `DESIGN.md` Extractor, W3C DTCG Compiler, Heritage Tactile & 2-Layer Material Spec + Alignment Lens Interactive Truth Verifier**.
 
-## 1. App, Dashboard & Mobile Prototype UI/UX Workflow (10 Web Faces + 9 Mobile Faces)
+## Pillar 1 — 130+ Tiered Multi-Stack Anti-Slop & Architecture Gates
 
-Whenever designing or reviewing a Web App Screen, Dashboard, CRM, Admin Panel, Table, Kanban, Calendar, Form, or Mobile App Prototype (iOS / Android / React Native / Flutter):
+1. **Multi-Stack Scan (`scanProjectUI` / CLI `scan` / MCP `scan_multistack_ui`)**:
+   - Auto-detects Web (`.html`, `.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss`), iOS (`.swift`), Android (`.kt`, `.kts`, `.xml`), Flutter (`.dart`), and React Native / Expo.
+   - **Floor vs. Reflex Waiver Law (`BR-001`)**: `floor` rules (a11y, truthfulness, native breakage, 2-layer material, destructive safety) are NEVER waivable (`E-v4-comprehensive-upgrade-002`). `.vibe-design/waivers.json`, `.vibe-design/chart.md` `## Accepted`, or inline `<!-- vibe-disable ... -->` may only waive `reflex` or `advisory` rules with a reason `>= 12` characters.
+   - **Zero-Noise Lexical Accuracy (`BR-002`)**: Ignores CSS custom properties (`--var`), HTML/JS/CSS comments, developer `throw`/`Timber`/`console` logs, and Angular `[routerLink]` anchors.
+   - **17 Deterministic Auto-Fixes (`fixUI` / CLI `lint --fix`)**: Remediates `min-h-screen -> min-h-dvh`, `transition-all`, solid red destructive buttons, bare `outline-none`, viewport pinch-zoom locks, weak gray backdrops, and slop fonts.
 
-1. **Recommend Dashboard Face, Content Layout & Industry Accent (`recommendDashboardSystem` / CLI `dashboard` / MCP `recommend_dashboard_system`)**:
-   - **5 Orthogonal Axes**: `nav` (`sidebar`, `sidebar-dark`, `rail`, `rail-labeled`, `topnav`) × `container` (`classic`, `inset`, `unified`, `floating`, `canvas`) × `header` (`content`, `full`) × `surface` (`flat`, `elevated`, `dark`, `borderless`, `layered`, `editorial`) × `font` (`Inter`, `Be Vietnam Pro`, `IBM Plex Sans`).
-   - **10 Named Faces**: `Clean`, `Dark Sidebar`, `Soft`, `Midnight` (verified defaults) + `Inset`, `Paper`, `Float`, `Rail`, `Topbar`, `Editorial`.
-   - **12 Job-Driven Screen Content Layouts**: `overview_blocks`, `table_first`, `list_detail`, `kanban`, `calendar_grid`, `chart_first`, `narrative_numbers`, `split_workspace`, `activity_stream`, `form_first`, `entity_grid`, `live_monitor`.
-   - **12 Empirical Industry Accent Palettes**: Verified WCAG AA (`>= 5.0:1` white text contrast); never uses red/rose for brand primary because `--danger` (`#c70036`) owns destructive actions (`I4`).
-2. **Generate Tailwind v4 Semantic Tokens (`generateAppTokensCSS` / CLI `tokens-css` / MCP `generate_app_tokens_css`)**:
-   - Outputs `:root`, `.dark`, `.force-light`, `.force-dark`, `@theme inline`, semantic status tokens, and the 4px transparent-thumb autohide scrollbar (`I18`).
-3. **Consult the 97 Cleanroom UI/UX Reference Specs (`getAppUIReference` / CLI `ui-ref` / MCP `get_app_ui_reference`)**:
-   - Deep component, web layout, wireframe & mobile specs under `references/app-ui-ux/` (`layouts/app/*`, `layouts/mobile-*.html`, `mobile/*`, `wireframe`, `styles`, `budgets`, `locked-rules`, `review`, `checklist`, `components/*`).
-4. **Scaffold Zero-Slop Web Dashboards & Clickable Mobile App Prototypes (`scaffoldDashboardApp` / `recommendMobileSystem` / `scaffoldMobileApp`)**:
-   - Web: Builds HTML or React TSX screens adhering to unified metric strips (`divide-x`), asymmetric `col-span-2` primary widgets, and all 19 Locked Architectural Rules.
-   - Mobile (`J1`–`J19`): Recommends 9 Mobile App Faces (`Clean`, `Photo`, `Playful`, `Immersive`, `Brand`, `Tinted`, `Glow`, `Mono`, `Editorial`) + 6 Tab Bar Styles (`float`, `center`, `pill`, `dark`, `bubbles`, `glass`), and scaffolds multi-screen clickable HTML prototypes inside a `390×844` phone frame + Desktop Flow Board (`>=900px`), audited via `node scripts/probe.mjs <file> --mobile --widths 390,1280`.
-## 2. Scroll Choreography & Scrollytelling Workflow (60fps VibeScroll)
+## Pillar 2 — Treatment Engine, Project Chart, Visit Follow-Up & 4 Style Systems
 
-Whenever building an immersive product launch, cinematic landing page, spatial flythrough, or interactive story:
+1. **5-Axis Empirical Diagnosis & Honest Triage (`diagnoseUIProject` / CLI `review` / MCP `diagnose_and_triage_ui`)**:
+   - Scores 5 user-impact axes (`task_path`, `truthfulness`, `platform_fit`, `visual_craft`, `motion_states` from `1–5`) and calls `heavy`, `light`, or `healthy` triage honestly. Healthy screens forbid gratuitous redesign (`BR-003`).
+2. **Standing Project Chart (`.vibe-design/chart.md`) & Visit History (`.vibe-design/visits/`)**:
+   - Persist stacks, top tasks, brand lock, style, accepted waivers, and off-limits regions via `saveProjectChart` / `readProjectChart` (CLI `chart` / MCP `manage_project_chart`).
+   - Record dated visit reports via `recordVisitReport` and measure before/after score deltas via `compareVisits` (CLI `follow-up`).
+3. **4 Brand-Preserving Style Systems (`applyStyleDirection` / CLI `style` / MCP `get_style_system`)**:
+   - `material_you` (M3 Tonal), `ios_native` (HIG Semantic), `monochrome` (Monochrome Precision), `editorial` (Editorial Reading & Craft). Always preserves user brand primary color and display typeface unless overridden.
+4. **14 Cleanroom Multi-Stack & Remediation References (`getAntiSlopReference` / CLI `anti-slop-ref` / MCP `get_antislop_reference`)**:
+   - `tells`, `treatment`, `chart`, `report`, `stacks`, `web`, `ios`, `android`, `performance`, `styles`, and `styles/*`.
 
-1. **Select Scroll Grammar & Visual World (`recommendScrollChoreography` / CLI `scroll` / MCP `recommend_scroll_choreography`)**:
-   - **5 Distinct Scroll Grammars**: `filmic_six_act`, `worldflight` (continuous camera one-shot), `editorial_dossier` (sticky plates & folio), `kinetic_cutlist` (high-velocity hard cuts), `specimen_workbench` (live interactive proof).
-   - **8 Visual Worlds**: `low_key_cinematic`, `high_key_editorial`, `natural_documentary`, `hard_light_graphic`, `macro_texture`, `architectural_spatial`, `nocturne_neon`, `technical_drawing`.
-   - **16 Choreography Devices (`data-sc-*`)**: `scrub`, `pin`, `pan`, `flow`, `worldflight`, `cue`, `kinetic`, `reveal`, `parallax`, `scale`, `drift`, `in`, `count`, `tilt`, `magnet`, `spotlight`.
-2. **Check the 6-Dimension Uniqueness Fingerprint Gate (`verifyScrollFingerprint` / CLI `fingerprint` / MCP `verify_scroll_fingerprint`)**:
-   - Every new build must differ from every prior build on at least **4 of 6 dimensions** (`grammar`, `navTreatment`, `heroDevice`, `actSequence`, `closePattern`, `signatureMove`).
-3. **Scaffold & Verify (`scaffoldScrollStoryPage` / CLI `scaffold-scroll` / `scripts/scroll-shoot.mjs`)**:
-   - Generates self-contained or linked HTML using `references/scroll-choreography/engine/vibe-scroll.js` and `vibe-scroll.css`.
+## Pillar 3 — 28 Design Commands, 4 Surface Modes & Pre-Emit Critique
 
-## 3. Reverse DESIGN.md Extraction, W3C DTCG Tokens, 2-Layer Material & Thesis Preview (v3.1.0)
+1. **28 Unified Commands (`listDesignCommands` / `getDesignCommand` / CLI `command` / MCP `run_design_command`)**:
+   - **Inspect (5):** `audit`, `critique`, `review`, `scan`, `follow-up`
+   - **Plan (6):** `init`, `shape`, `chart`, `layout`, `document`, `extract`
+   - **Refine (8):** `treat`, `style`, `colorize`, `typeset`, `distill`, `bolder`, `quieter`, `clarify`
+   - **Polish (4):** `polish`, `animate`, `delight`, `overdrive`
+   - **Production (5):** `harden`, `adapt`, `onboard`, `optimize`, `visualize`
+2. **4 Surface Modes (`SURFACE_MODES` / `recommendSurfaceMode` / CLI `surface-mode`)**:
+   - `persuade` (landings, launches), `experience` (60fps scrollytelling), `operate` (dashboards, CRMs, mobile apps), `read` (docs, articles, founder letters).
+3. **Pre-Emit 6-Axis Critique Gate (`evaluatePreEmitCritique` / CLI `pre-emit` / MCP `evaluate_pre_emit_critique`)**:
+   - Scores `philosophy`, `hierarchy`, `execution`, `specificity`, `restraint`, `variety` (`1–5`). Any axis `< 3` fails the gate before emitting code. Paired with **9 Taste House Rules** and **Business Kind Classifier** (`classifySurfaceKind`).
 
-1. **Reverse-Engineer `DESIGN.md` from Any Existing Repo (`extractDesignSystemFromRepo` / CLI `extract-design` / MCP `extract_design_system_from_repo`)**:
-   - Scans existing CSS/Tailwind/TSX/HTML files to extract surface luminance roles, CSS custom properties, typography, border radii, and spacing rhythm before adding new screens.
-2. **Compile W3C DTCG 3-Tier Tokens (`compileDTCGTokens` / CLI `compile-dtcg` / MCP `compile_dtcg_tokens`)**:
-   - Resolves `Primitive -> Semantic -> Component` aliases and re-resolves component tokens in `.dark` mode so dark surfaces never inherit light ink.
-3. **Enforce 2-Layer Spatial Material Discipline (`TWO_LAYER_MATERIAL_SPEC` / CLI `material-spec` / MCP `get_two_layer_material_spec`)**:
-   - **Functional Layer** (`header`, `nav`, floating toolbars, sheets, popovers): Allowed to use Liquid Glass (`backdrop-blur-xl`) with mandatory `@media (prefers-reduced-transparency: reduce)` opaque fallback.
-   - **Content Layer** (`main`, `section`, `article`, `table`, data cards): Must remain **100% opaque**; `backdrop-blur` on Content Layer elements is blocked by the linter (`liquid-glass-on-content-card`).
-4. **Generate Interactive Visual & Motion Thesis Preview (`generateDesignPreviewHTML` / CLI `preview-thesis` / MCP `generate_design_preview_html`)**:
-   - Produces a self-contained HTML specimen plotting the SVG `cubic-bezier` curve, live motion replay, dual-polarity WCAG contrast swatches, and the 5-state interactive button matrix.
+## Pillar 4 — 4 Landing Archetypes, 17 Themes (AMOLED) & Multi-Page `SITE.md`
 
-## 4. 40+ Gate Anti-Slop Linting, Interactive Truth & Live Playwright Verification
+1. **4 Empirical Landing Archetypes (`LANDING_ARCHETYPES` / `recommendLandingArchetype` / CLI `landing-archetype` / MCP `recommend_landing_archetype`)**:
+   - `blueprint` (dev grid + "Best For / Not For" scope honesty + numbered walkthrough), `dark_glow` (near-black tinted canvas + directional sheen + product-in-motion reveal), `smb_saas` (warm daylight + pastel hero + local/Vietnamese proof & Zalo/VietQR integrations), `landing_lead` (700–820px founder letter, 18px/1.6 body, 10-chapter arc, single repeated CTA, `[need: ...]` honest placeholders).
+2. **6 Cleanroom Landing References (`getLandingReference` / CLI `landing-ref`)** + **`SITE.md` Multi-Page Blueprint (`generateSiteArchitectureMD` / CLI `site-md`)**.
+3. **17 Brand Themes (`THEMES`, including `ags_editorial` & `amoled_obsidian`) + Zero-Slop HTML/TSX Scaffolds (`scaffoldLandingPage`) + Vietnamese Diacritics Guard (`checkVietnameseFontSupport`)**.
 
-1. **Audit & Auto-Fix Every UI File Before Delivery (`<1ms`)**:
-   ```bash
-   npx vibe-design-harness lint <file.html|file.tsx> --fix
-   ```
-2. **Run Interactive Truth & Token-by-Intent Verification**:
-   ```bash
-   npx vibe-design-harness verify-interactive <file.html|url>
-   ```
-3. **Run 12 Post-Processing UI Flows**:
-   ```bash
-   npx vibe-design-harness command <audit|critique|polish|distill|bolder|quieter|delight|harden|clarify|adapt|colorize|animate>
-   ```
-4. **Run Live Multi-Viewport Playwright DOM Probe**:
-   ```bash
-   npx vibe-design-harness probe http://localhost:3000 --quick --stress
-   ```
+## Pillar 5 — App Dashboard, Mobile Prototype Architecture & 60fps Scroll Choreography
+
+1. **App & Mobile Systems**: 10 Web Dashboard Faces × 12 Content Layouts × 12 Industry Palettes + 9 Mobile App Faces × 6 Tab Bar Styles + 19 Locked Rules + Tailwind v4 `tokens.css` + 97 Cleanroom Specs (`references/app-ui-ux/`).
+2. **60fps Scroll Choreography**: 5 Scroll Grammars (`filmic_six_act`, `worldflight`, `editorial_dossier`, `kinetic_cutlist`, `specimen_workbench`) × 8 Visual Worlds × 16 `data-sc-*` Devices × 6-Dimension Uniqueness Fingerprint Gate + `vibe-scroll.js`/`.css`.
+
+## Pillar 6 — Reverse Extractor, W3C DTCG + AMOLED, Heritage Material & Interactive Truth
+
+1. **Reverse `DESIGN.md` Extractor (`extractDesignSystemFromRepo`)**: Scans Web (`.css`, `.scss`, `.tsx`, `.vue`, `.svelte`, `.astro`, Tailwind `.cjs`/`.mjs`/`.cts`/`.mts`) and Native Mobile (`.swift`, `.kt`, `.kts`, `.dart`) with `preserveExisting` merge protection.
+2. **W3C DTCG Compiler (`compileDTCGTokens`)**: 3-tier `Primitive -> Semantic -> Component` + `.dark` + optional `amoled: true` (`.amoled` true-black `#000000`).
+3. **Material Spec (`TWO_LAYER_MATERIAL_SPEC`)**: Functional Liquid Glass Layer, 100% Opaque Content Layer, and `heritage_tactile` retro physical craft.
+4. **Interactive Truth, Root Overflow-Clip Lift & Alignment Lens (`scripts/verify-interactive.mjs`)**:
+   - Directory static AST audit (`.html`/`.tsx`/`.jsx`/`.vue`/`.svelte`/`.css`/`.scss`), WCAG 2.2 login `autocomplete`, Vietnamese/Thai diacritic line-height safety.
+   - `--require-browser` fails explicitly (`E-v4-comprehensive-upgrade-006`) if Playwright/Chromium is unavailable; live mode verifies Token-by-Intent hues, 2-Layer Material, Root Overflow-Clip Lift, and Alignment Lens (`h2` left-edge & card row top-edge alignment).
+
+## Quick Verification Commands
+
+```bash
+npx vibe-design-harness scan ./src
+npx vibe-design-harness review ./src --scope checkout
+npx vibe-design-harness verify-interactive ./dist --require-browser
+npx vibe-design-harness probe http://localhost:3000 --quick --stress
+npm run lint-refs
+```

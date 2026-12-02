@@ -1,19 +1,20 @@
 /**
  * VibeDesign-Harness — Design System Reverse Extractor, W3C DTCG Token Compiler,
- * 2-Layer Material Discipline & Interactive Thesis Preview Engine (v3.1.0)
+ * 2-Layer Material & Heritage Tactile Spec, and Interactive Thesis Preview Engine (v4.0.0)
  *
  * Cleanroom Pure-JS Engine unifying:
- *  1. Reverse-Engineering DESIGN.md & tokens.css from any existing codebase (CSS/Tailwind/TSX/HTML)
- *  2. W3C DTCG 3-Tier Design Token Compiler (Primitive -> Semantic -> Component + Dark Mode)
- *  3. 2-Layer Spatial Material Discipline (Functional Liquid Glass Layer vs. Opaque Content Layer)
- *  4. Self-Contained Interactive Visual & Motion Thesis Preview HTML Generator (SVG Bezier + WCAG + 5 States)
+ *  1. Reverse-Engineering DESIGN.md & tokens.css from Web (CSS/Tailwind .cjs/.mjs/.cts/.mts/TSX/Astro/Vue/Svelte)
+ *     and Native Mobile (SwiftUI, Jetpack Compose, Flutter) repos with `preserveExisting` merge protection
+ *  2. W3C DTCG 3-Tier Design Token Compiler (Primitive -> Semantic -> Component + Dark + optional AMOLED True-Black)
+ *  3. 2-Layer Spatial Material Discipline (Functional Liquid Glass, Opaque Content Layer & Heritage Tactile Craft)
+ *  4. Self-Contained Interactive Visual & Motion Thesis Preview HTML Generator (SVG Bezier + Light/Dark/AMOLED + WCAG + 5 States)
  */
 
 import fs from 'fs';
 import path from 'path';
 
 // ============================================================================
-// 1. 2-LAYER SPATIAL MATERIAL DISCIPLINE (Functional Glass vs. Content Layer)
+// 1. 2-LAYER SPATIAL MATERIAL DISCIPLINE & HERITAGE TACTILE CRAFT
 // ============================================================================
 
 export const TWO_LAYER_MATERIAL_SPEC = {
@@ -57,10 +58,23 @@ export const TWO_LAYER_MATERIAL_SPEC = {
         surface_tokens: ['var(--background)', 'var(--card)', 'var(--muted)'],
         rule: '100% opaque tonal hierarchy; zero backdrop-filter; crisp 1px borders or subtle elevation.'
     },
+    heritage_tactile: {
+        name: 'Heritage Tactile Craft (Retro Physical Surface & Print Materiality)',
+        best_for: 'Editorial publications, boutique retail, hospitality, artisan goods, studio audio gear, and warm human-crafted interfaces.',
+        surface_tokens: ['warm-paper (#f7f5f0)', 'linen-card (#ffffff)', 'parchment-border (#d6cfc4)', 'sumi-ink (#1f1d1a)', 'enamel-accent (#8c3b2b)'],
+        characteristics: [
+            'Warm paper/linen opaque grounds with crisp 1px debossed hairline edges and subtle top-inner highlight.',
+            'Tactile active press state (1px downward press or micro-shadow collapse) replacing synthetic neon glows.',
+            'Zero glossy plastic gradients or backdrop-blur smears over editorial cards.',
+            'Full WCAG AA (>=4.5:1) ink contrast paired with serif or humanist display and tabular numerals.'
+        ],
+        css_recipe: 'background-color: #f7f5f0; color: #1f1d1a; border: 1px solid #d6cfc4; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(31, 29, 26, 0.06);'
+    },
     cross_platform_mapping: {
         web_tailwind: {
             functional_glass: 'bg-white/75 dark:bg-zinc-900/75 backdrop-blur-xl backdrop-saturate-150 border border-white/40 dark:border-white/10',
-            content_card: 'bg-card text-card-foreground border border-border rounded-xl shadow-xs'
+            content_card: 'bg-card text-card-foreground border border-border rounded-xl shadow-xs',
+            heritage_tactile: 'bg-[#f7f5f0] text-[#1f1d1a] border border-[#d6cfc4] rounded-md shadow-xs'
         },
         tauri_electron: {
             window_vibrancy: 'NSVisualEffectMaterial.underWindowBackground (macOS) / Mica Alt (Windows 11)',
@@ -124,8 +138,18 @@ export function getContrastRatio(hexA, hexB) {
 // 3. REVERSE DESIGN-SYSTEM EXTRACTOR (extractDesignSystemFromRepo)
 // ============================================================================
 
-const IGNORE_DIRS = new Set(['node_modules', '.git', '.next', 'dist', 'build', 'coverage', '.turbo', '.cache']);
-const CODE_EXTENSIONS = new Set(['.css', '.scss', '.html', '.tsx', '.jsx', '.ts', '.js', '.vue', '.svelte']);
+const IGNORE_DIRS = new Set([
+    'node_modules', '.git', '.next', '.nuxt', '.svelte-kit', '.astro',
+    'dist', 'build', 'coverage', '.turbo', '.cache', 'Pods', '.dart_tool', '.gradle'
+]);
+const CODE_EXTENSIONS = new Set([
+    '.css', '.scss', '.html', '.tsx', '.jsx', '.ts', '.js',
+    '.cjs', '.mjs', '.cts', '.mts',
+    '.vue', '.svelte', '.astro',
+    '.swift', '.kt', '.kts', '.dart'
+]);
+
+const TAILWIND_CONFIG_RE = /^tailwind\.config\.(?:js|cjs|mjs|ts|cts|mts)$/i;
 
 function walkCodeFiles(dirPath, maxFiles = 120, collected = []) {
     if (!fs.existsSync(dirPath) || collected.length >= maxFiles) return collected;
@@ -153,20 +177,29 @@ function walkCodeFiles(dirPath, maxFiles = 120, collected = []) {
 
 /**
  * Reverse-engineers a complete DESIGN.md specification and token inventory
- * from an existing project directory or single CSS/HTML/TSX file.
+ * from an existing project directory or single Web/Native Mobile file.
+ * Supports `options.preserveExisting` to avoid blindly clobbering an existing DESIGN.md.
  */
 export function extractDesignSystemFromRepo(targetPath = process.cwd(), options = {}) {
     const resolvedPath = path.resolve(targetPath);
     if (!fs.existsSync(resolvedPath)) {
-        throw new Error(`Target path does not exist: ${resolvedPath}`);
+        throw new Error(`E-v4-comprehensive-upgrade-001: Target path does not exist: ${resolvedPath}`);
     }
 
-    const files = walkCodeFiles(resolvedPath, options.maxFiles || 100);
+    const stat = fs.statSync(resolvedPath);
+    const targetDir = stat.isDirectory() ? resolvedPath : path.dirname(resolvedPath);
+    const existingDesignPath = path.join(targetDir, 'DESIGN.md');
+    const existingDesignMDDetected = fs.existsSync(existingDesignPath);
+    const preserveExisting = Boolean(options.preserveExisting);
+
+    const files = walkCodeFiles(resolvedPath, options.maxFiles || 120);
     const cssVariables = new Map();
     const hexCounts = new Map();
     const fontFamilies = new Set();
     const tailwindRadius = new Map();
     const tailwindSpacing = new Map();
+    const tailwindConfigsDetected = [];
+    const nativeStacksDetected = new Set();
     let hasDarkSelector = false;
     let hasBackdropBlur = false;
 
@@ -177,6 +210,15 @@ export function extractDesignSystemFromRepo(targetPath = process.cwd(), options 
         } catch {
             continue;
         }
+
+        const baseName = path.basename(file);
+        const ext = path.extname(file).toLowerCase();
+        if (TAILWIND_CONFIG_RE.test(baseName)) {
+            tailwindConfigsDetected.push(path.relative(targetDir, file) || baseName);
+        }
+        if (ext === '.swift') nativeStacksDetected.add('ios');
+        if (ext === '.kt' || ext === '.kts') nativeStacksDetected.add('android');
+        if (ext === '.dart') nativeStacksDetected.add('flutter');
 
         // 1. Extract CSS custom properties (--token: value)
         const varRegex = /--([a-zA-Z0-9_-]+)\s*:\s*([^;}\n]+)[;}]/g;
@@ -189,17 +231,26 @@ export function extractDesignSystemFromRepo(targetPath = process.cwd(), options 
             }
         }
 
-        // 2. Extract hex colors
+        // 2. Extract CSS/Tailwind hex colors (#rgb / #rrggbb)
         const hexRegex = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
         while ((match = hexRegex.exec(content)) !== null) {
             const norm = match[0].toLowerCase();
             hexCounts.set(norm, (hexCounts.get(norm) || 0) + 1);
         }
 
-        // 3. Extract font families
-        const fontRegex = /font-family\s*:\s*([^;}\n]+)|font-\[['"]?([^'"\]\n]+)['"]?\]/gi;
+        // 2b. Extract Compose / Flutter 0xAARRGGBB Color(...) hexes
+        if (ext === '.kt' || ext === '.kts' || ext === '.dart') {
+            const nativeColorRegex = /Color\s*\(\s*0x[0-9a-fA-F]{2}([0-9a-fA-F]{6})\s*\)/g;
+            while ((match = nativeColorRegex.exec(content)) !== null) {
+                const norm = `#${match[1].toLowerCase()}`;
+                hexCounts.set(norm, (hexCounts.get(norm) || 0) + 1);
+            }
+        }
+
+        // 3. Extract font families (CSS, Tailwind arbitrary/config, SwiftUI .custom, Flutter fontFamily)
+        const fontRegex = /font-family\s*:\s*([^;}\n]+)|font-\[['"]?([^'"\]\n]+)['"]?\]|fontFamily\s*:\s*['"]([^'"]+)['"]|\.custom\(\s*["']([^"']+)["']/gi;
         while ((match = fontRegex.exec(content)) !== null) {
-            const rawFont = (match[1] || match[2] || '').split(',')[0].replace(/['"]/g, '').trim();
+            const rawFont = (match[1] || match[2] || match[3] || match[4] || '').split(',')[0].replace(/['"]/g, '').trim();
             if (rawFont && !rawFont.startsWith('var(') && rawFont.length < 40) {
                 fontFamilies.add(rawFont);
             }
@@ -216,8 +267,12 @@ export function extractDesignSystemFromRepo(targetPath = process.cwd(), options 
             tailwindSpacing.set(g, (tailwindSpacing.get(g) || 0) + 1);
         }
 
-        if (/\.dark\b|data-theme=["']dark["']|dark:/i.test(content)) hasDarkSelector = true;
-        if (/backdrop-blur|backdrop-filter/i.test(content)) hasBackdropBlur = true;
+        if (/\.dark\b|data-theme=["']dark["']|dark:|darkColorScheme|ThemeMode\.dark|colorScheme\s*==\s*\.dark/i.test(content)) {
+            hasDarkSelector = true;
+        }
+        if (/backdrop-blur|backdrop-filter|\.regularMaterial|\.ultraThinMaterial|BackdropFilter/i.test(content)) {
+            hasBackdropBlur = true;
+        }
     }
 
     const topHexColors = [...hexCounts.entries()]
@@ -246,15 +301,20 @@ export function extractDesignSystemFromRepo(targetPath = process.cwd(), options 
 
     const tokenEntries = [...cssVariables.entries()].slice(0, 30);
 
+    const mergeGuidance = existingDesignMDDetected
+        ? `Existing DESIGN.md found at ${existingDesignPath}. Preserve manually curated brand voice, locked decisions, and off-limits sections; merge only newly discovered CSS custom properties (${cssVariables.size}), Tailwind configs (${tailwindConfigsDetected.length}), and palette deltas instead of overwriting blindly.`
+        : null;
+
     const designMD = `# DESIGN.md — Reverse-Engineered Design System (${projectName})
 
-> **Extracted by VibeDesign-Harness v3.1.0**
-> **Source Path**: \`${resolvedPath}\` (${files.length} UI/code files scanned)
+> **Extracted by VibeDesign-Harness v4.0.0**
+> **Source Path**: \`${resolvedPath}\` (${files.length} UI/code files scanned${nativeStacksDetected.size ? `; native stacks: ${[...nativeStacksDetected].join(', ')}` : ''})
 
 ## 1. Visual Direction & Theme Polarity
-- **Detected Mode Support**: ${hasDarkSelector ? 'Dual / Dark-Mode Ready (`.dark` / `dark:` detected)' : 'Single-Polarity Surface'}
+- **Detected Mode Support**: ${hasDarkSelector ? 'Dual / Dark-Mode Ready (`.dark` / `dark:` / native dark theme detected)' : 'Single-Polarity Surface'}
 - **Material Architecture**: ${hasBackdropBlur ? '2-Layer Material (Functional Layer Glass + Opaque Content Layer)' : '100% Opaque Tonal Surfaces'}
 - **Primary Typography**: \`${primaryFont}\`${detectedFonts.length > 1 ? ` (Secondary/Mono: ${detectedFonts.slice(1, 4).map(f => `\`${f}\``).join(', ')})` : ''}
+- **Tailwind Config Files**: ${tailwindConfigsDetected.length ? tailwindConfigsDetected.map(c => `\`${c}\``).join(', ') : 'None detected (CSS / Tailwind v4 `@theme` or native tokens)'}
 
 ## 2. Extracted Color Palette & Luminance Roles
 - **Light Surfaces (L > 0.75)**: ${lightSurfaces.length ? lightSurfaces.map(h => `\`${h}\``).join(', ') : '`#ffffff`, `#f4f4f5` (default fallback)'}
@@ -280,6 +340,12 @@ ${tokenEntries.length > 0 ? tokenEntries.map(([k, v]) => `- \`${k}\`: \`${v}\``)
         filesScanned: files.length,
         hasDarkSelector,
         hasBackdropBlur,
+        tailwindConfigsDetected,
+        nativeStacksDetected: [...nativeStacksDetected],
+        existingDesignMDDetected,
+        existingDesignMDPath: existingDesignMDDetected ? existingDesignPath : null,
+        preserveExisting,
+        mergeGuidance,
         fonts: detectedFonts.length ? detectedFonts : ['Inter'],
         topHexColors,
         cssVariables: Object.fromEntries(tokenEntries),
@@ -384,10 +450,10 @@ export const DEFAULT_DTCG_TOKENS = {
 };
 
 /**
- * Compiles a W3C DTCG 3-tier token tree (Primitive -> Semantic -> Component + Dark Mode)
+ * Compiles a W3C DTCG 3-tier token tree (Primitive -> Semantic -> Component + Dark + optional AMOLED)
  * into deterministic CSS Custom Properties and checks for any unresolved `{alias}` references.
  */
-export function compileDTCGTokens(tokenTree = DEFAULT_DTCG_TOKENS) {
+export function compileDTCGTokens(tokenTree = DEFAULT_DTCG_TOKENS, options = {}) {
     const flatMap = {};
     const darkSemanticMap = {};
     const unresolved = [];
@@ -425,7 +491,7 @@ export function compileDTCGTokens(tokenTree = DEFAULT_DTCG_TOKENS) {
         if (!match) return rawVal;
 
         const refPath = match[1].trim();
-        let targetVal = useDark && darkSemanticMap[refPath] !== undefined
+        const targetVal = useDark && darkSemanticMap[refPath] !== undefined
             ? darkSemanticMap[refPath]
             : flatMap[refPath];
 
@@ -462,7 +528,23 @@ export function compileDTCGTokens(tokenTree = DEFAULT_DTCG_TOKENS) {
         if (tokenTree.component) emitTier(tokenTree.component, '', true, darkLines);
     }
 
-    const css = `/* Generated by VibeDesign-Harness v3.1.0 — W3C DTCG 3-Tier Token Compiler */
+    const amoledEnabled = Boolean(options.amoled);
+    const amoledLines = amoledEnabled ? [
+        '  --bg-canvas: #000000;',
+        '  --bg-surface: #0a0a0a;',
+        '  --bg-elevated: #141416;',
+        '  --text-primary: #fafafa;',
+        '  --text-secondary: #a1a1aa;',
+        '  --border-default: #222226;',
+        '  --card-bg: #0a0a0a;',
+        '  --card-border: #222226;'
+    ] : [];
+
+    const amoledBlock = amoledEnabled
+        ? `\n.amoled, :root[data-theme="amoled"] {\n${amoledLines.join('\n')}\n}\n`
+        : '';
+
+    const css = `/* Generated by VibeDesign-Harness v4.0.0 — W3C DTCG 3-Tier Token Compiler */
 :root {
 ${lightLines.join('\n')}
 }
@@ -470,7 +552,7 @@ ${lightLines.join('\n')}
 .dark, :root[data-theme="dark"] {
 ${darkLines.join('\n')}
 }
-
+${amoledBlock}
 @media (prefers-reduced-transparency: reduce) {
   .vibe-functional-glass {
     backdrop-filter: none !important;
@@ -485,6 +567,8 @@ ${darkLines.join('\n')}
         unresolved,
         lightTokenCount: lightLines.length,
         darkTokenCount: darkLines.length,
+        amoledEnabled,
+        amoledTokenCount: amoledLines.length,
         css
     };
 }
@@ -496,10 +580,10 @@ ${darkLines.join('\n')}
 /**
  * Generates a self-contained HTML Interactive Thesis Preview Specimen:
  *  - Live SVG Cubic-Bezier Easing Curve Plotter + interactive motion replay
- *  - Swatches with computed WCAG 2.1 contrast ratios (Light & Dark side-by-side)
+ *  - Swatches with computed WCAG 2.1 contrast ratios (Light, Dark & AMOLED True-Black)
  *  - 5 Interactive Component States (Default, Hover, Focus-Visible, Active, Disabled)
  *  - 2-Layer Material Specimen (Functional Glass Bar vs. Opaque Content Card)
- *  - Reduced-Motion & Reduced-Transparency toggles
+ *  - Reduced-Motion, Opaque Fallback & AMOLED Mode toggles
  */
 export function generateDesignPreviewHTML(options = {}) {
     const brandName = options.brandName || 'AgentSea Studio';
@@ -511,15 +595,17 @@ export function generateDesignPreviewHTML(options = {}) {
     const bgDarkHex = options.bgDarkHex || '#09090b';
     const surfaceDarkHex = options.surfaceDarkHex || '#18181b';
     const textDarkHex = options.textDarkHex || '#fafafa';
+    const surfaceAmoledHex = '#0a0a0a';
+    const textAmoledHex = '#fafafa';
     const bezier = options.bezier || [0.16, 1, 0.3, 1];
     const durationMs = options.durationMs || 320;
 
     const contrastLightBody = getContrastRatio(textLightHex, surfaceLightHex);
     const contrastDarkBody = getContrastRatio(textDarkHex, surfaceDarkHex);
+    const contrastAmoledBody = getContrastRatio(textAmoledHex, surfaceAmoledHex);
     const contrastPrimaryWhite = getContrastRatio(primaryHex, '#ffffff');
 
     const [x1, y1, x2, y2] = bezier;
-    // Map [0..1] bezier coordinates to SVG [20..180] box
     const sx1 = Math.round(20 + x1 * 160);
     const sy1 = Math.round(180 - y1 * 160);
     const sx2 = Math.round(20 + x2 * 160);
@@ -543,6 +629,21 @@ export function generateDesignPreviewHTML(options = {}) {
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
       background-color: ${bgLightHex};
       color: ${textLightHex};
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+    body.amoled-mode {
+      background-color: #000000;
+      color: #fafafa;
+    }
+    body.amoled-mode .thesis-card {
+      background-color: #0a0a0a !important;
+      border-color: #222226 !important;
+      color: #fafafa !important;
+    }
+    body.amoled-mode .functional-glass {
+      background: rgba(10, 10, 10, 0.82);
+      border-color: #222226;
+      color: #fafafa;
     }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
     .motion-stage-ball {
@@ -563,6 +664,18 @@ export function generateDesignPreviewHTML(options = {}) {
       backdrop-filter: none !important;
       background: ${surfaceLightHex} !important;
     }
+    @media (prefers-reduced-transparency: reduce) {
+      .functional-glass {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: ${surfaceLightHex} !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .motion-stage-ball {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-dvh antialiased p-6 md:p-10 selection:bg-indigo-600 selection:text-white">
@@ -570,33 +683,36 @@ export function generateDesignPreviewHTML(options = {}) {
     <!-- Functional Layer Header (Liquid Glass Specimen) -->
     <header class="functional-glass sticky top-4 z-30 flex flex-wrap items-center justify-between gap-4 px-6 py-4 rounded-2xl border border-zinc-200/80 shadow-xs">
       <div>
-        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">VibeDesign Thesis Preview Gate</span>
-        <h1 class="text-xl font-bold tracking-tight text-zinc-950">${brandName} — Design & Motion Specimen</h1>
+        <h1 class="text-xl font-bold tracking-tight">${brandName} — Design & Motion Specimen</h1>
+        <p class="text-xs font-medium text-indigo-600">VibeDesign Thesis Preview Gate</p>
       </div>
-      <div class="flex items-center gap-3">
-        <button id="toggleMotionBtn" type="button" onclick="document.body.classList.toggle('reduced-motion'); this.setAttribute('aria-pressed', document.body.classList.contains('reduced-motion'))" aria-pressed="false" class="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:bg-zinc-50 transition">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="toggleMotionBtn" type="button" onclick="document.body.classList.toggle('reduced-motion'); this.setAttribute('aria-pressed', document.body.classList.contains('reduced-motion'))" aria-pressed="false" class="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:bg-zinc-50 transition-colors duration-200">
           Toggle Reduced Motion
         </button>
-        <button id="toggleGlassBtn" type="button" onclick="document.body.classList.toggle('reduced-transparency'); this.setAttribute('aria-pressed', document.body.classList.contains('reduced-transparency'))" aria-pressed="false" class="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:bg-zinc-50 transition">
+        <button id="toggleGlassBtn" type="button" onclick="document.body.classList.toggle('reduced-transparency'); this.setAttribute('aria-pressed', document.body.classList.contains('reduced-transparency'))" aria-pressed="false" class="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:bg-zinc-50 transition-colors duration-200">
           Toggle Opaque Fallback
+        </button>
+        <button id="toggleAmoledBtn" type="button" onclick="document.body.classList.toggle('amoled-mode'); this.setAttribute('aria-pressed', document.body.classList.contains('amoled-mode'))" aria-pressed="false" class="px-3.5 py-2 rounded-lg border border-zinc-800 bg-zinc-950 text-xs font-medium text-zinc-100 hover:bg-zinc-900 transition-colors duration-200">
+          Toggle AMOLED Mode
         </button>
       </div>
     </header>
 
     <main class="space-y-8">
       <!-- Thesis Banner -->
-      <section class="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs">
-        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1">Validated Interaction & Visual Thesis</div>
-        <p class="text-base md:text-lg font-medium text-zinc-900 max-w-[68ch]">${thesis}</p>
+      <section class="thesis-card bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs">
+        <div class="text-xs font-medium text-zinc-500 mb-1">Validated Interaction & Visual Thesis</div>
+        <p class="text-base md:text-lg font-medium max-w-[68ch] leading-relaxed">${thesis}</p>
       </section>
 
-      <!-- Grid: 1. Motion Curve SVG + Live Replay | 2. Light vs Dark WCAG Swatches -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Grid: 1. Motion Curve SVG + Live Replay | 2. Light / Dark / AMOLED WCAG Swatches -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <!-- Motion Curve Specimen -->
-        <section class="lg:col-span-5 bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs flex flex-col justify-between">
+        <section class="thesis-card lg:col-span-5 bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-base font-semibold text-zinc-950">1. Motion Physics & Curve</h2>
+              <h2 class="text-base font-semibold">1. Motion Physics & Curve</h2>
               <span class="mono text-xs px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-800">cubic-bezier(${bezier.join(', ')})</span>
             </div>
             <div class="flex items-center gap-6">
@@ -609,10 +725,10 @@ export function generateDesignPreviewHTML(options = {}) {
                 <circle cx="${sx2}" cy="${sy2}" r="4.5" fill="#09090b" />
               </svg>
               <div class="space-y-2 text-xs text-zinc-600">
-                <div><strong class="text-zinc-900">Duration:</strong> <span class="mono">${durationMs}ms</span></div>
-                <div><strong class="text-zinc-900">P1 (Out):</strong> <span class="mono">(${x1}, ${y1})</span></div>
-                <div><strong class="text-zinc-900">P2 (Settle):</strong> <span class="mono">(${x2}, ${y2})</span></div>
-                <div><strong class="text-zinc-900">GPU Props:</strong> <span class="mono">transform, opacity</span></div>
+                <div><strong>Duration:</strong> <span class="mono">${durationMs}ms</span></div>
+                <div><strong>P1 (Out):</strong> <span class="mono">(${x1}, ${y1})</span></div>
+                <div><strong>P2 (Settle):</strong> <span class="mono">(${x2}, ${y2})</span></div>
+                <div><strong>GPU Props:</strong> <span class="mono">transform, opacity</span></div>
               </div>
             </div>
           </div>
@@ -620,7 +736,7 @@ export function generateDesignPreviewHTML(options = {}) {
           <div class="mt-6 pt-4 border-t border-zinc-100">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-zinc-500">Live Trajectory Test</span>
-              <button type="button" onclick="document.getElementById('motionBall').classList.toggle('played')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition" style="background-color: ${primaryHex}">
+              <button type="button" onclick="document.getElementById('motionBall').classList.toggle('played')" class="px-3.5 py-2 min-h-[36px] rounded-lg text-xs font-semibold text-white transition-opacity duration-200 hover:opacity-90" style="background-color: ${primaryHex}">
                 Replay Motion
               </button>
             </div>
@@ -630,23 +746,23 @@ export function generateDesignPreviewHTML(options = {}) {
           </div>
         </section>
 
-        <!-- Dual-Polarity WCAG Swatches -->
-        <section class="lg:col-span-7 bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs space-y-5">
+        <!-- Tri-Polarity WCAG Swatches (Light, Dark & AMOLED True-Black) -->
+        <section class="thesis-card lg:col-span-7 bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs space-y-5">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-semibold text-zinc-950">2. Dual-Polarity Surfaces & WCAG 2.1 Contrast</h2>
+            <h2 class="text-base font-semibold">2. Tri-Polarity Surfaces & WCAG 2.2 Contrast</h2>
             <span class="mono text-xs text-emerald-700 bg-emerald-500/10 px-2.5 py-1 rounded-md font-medium">AA/AAA Verified</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
             <!-- Light Card Specimen -->
-            <div class="rounded-xl p-5 border border-zinc-200 space-y-2" style="background-color: ${surfaceLightHex}; color: ${textLightHex}">
+            <div class="rounded-xl p-4 border border-zinc-200 space-y-2" style="background-color: ${surfaceLightHex}; color: ${textLightHex}">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold">Light Surface (Content Layer)</span>
+                <span class="font-semibold">Light Surface</span>
                 <span class="mono px-2 py-0.5 rounded bg-zinc-100 text-zinc-800">${contrastLightBody}:1</span>
               </div>
               <p class="text-xs opacity-80">100% opaque surface. Zero backdrop-blur on data cards.</p>
-              <div class="pt-2 flex items-center gap-2">
-                <span class="inline-block px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: ${primaryHex}">
+              <div class="pt-2 flex flex-wrap items-center gap-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold text-white" style="background-color: ${primaryHex}">
                   Primary (${contrastPrimaryWhite}:1)
                 </span>
                 <span class="mono text-xs opacity-70">${surfaceLightHex}</span>
@@ -654,17 +770,32 @@ export function generateDesignPreviewHTML(options = {}) {
             </div>
 
             <!-- Dark Card Specimen -->
-            <div class="rounded-xl p-5 border border-zinc-800 space-y-2" style="background-color: ${surfaceDarkHex}; color: ${textDarkHex}">
+            <div class="rounded-xl p-4 border border-zinc-800 space-y-2" style="background-color: ${surfaceDarkHex}; color: ${textDarkHex}">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold">Dark Surface (Carbon Elevation)</span>
+                <span class="font-semibold">Dark Carbon</span>
                 <span class="mono px-2 py-0.5 rounded bg-zinc-900 text-zinc-200">${contrastDarkBody}:1</span>
               </div>
-              <p class="text-xs opacity-80">Component tokens re-resolve automatically in dark mode.</p>
-              <div class="pt-2 flex items-center gap-2">
-                <span class="inline-block px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: ${primaryHex}">
+              <p class="text-xs opacity-80">Component tokens re-resolve cleanly in dark mode.</p>
+              <div class="pt-2 flex flex-wrap items-center gap-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold text-white" style="background-color: ${primaryHex}">
                   Primary (${contrastPrimaryWhite}:1)
                 </span>
                 <span class="mono text-xs opacity-70">${surfaceDarkHex}</span>
+              </div>
+            </div>
+
+            <!-- AMOLED True-Black Swatch Card -->
+            <div class="rounded-xl p-4 border space-y-2" style="background-color: ${surfaceAmoledHex}; border-color: #222226; color: ${textAmoledHex}">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold">AMOLED Obsidian</span>
+                <span class="mono px-2 py-0.5 rounded bg-zinc-900 text-emerald-400">${contrastAmoledBody}:1</span>
+              </div>
+              <p class="text-xs opacity-80">True-black #000000 canvas + #0a0a0a surface for OLED displays.</p>
+              <div class="pt-2 flex flex-wrap items-center gap-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-950" style="background-color: #22c55e">
+                  OLED Accent
+                </span>
+                <span class="mono text-xs opacity-70">#000000</span>
               </div>
             </div>
           </div>
@@ -672,12 +803,12 @@ export function generateDesignPreviewHTML(options = {}) {
       </div>
 
       <!-- 3. Five Interactive Component States Matrix -->
-      <section class="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs space-y-4">
+      <section class="thesis-card bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-xs space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-semibold text-zinc-950">3. Five-State Interactive Component Matrix</h2>
+          <h2 class="text-base font-semibold">3. Five-State Interactive Component Matrix</h2>
           <span class="text-xs text-zinc-500">Every interactive control must differentiate all 5 states</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-2">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-2 items-stretch">
           <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200/70 flex flex-col items-center gap-2">
             <span class="text-xs font-medium text-zinc-500">1. Default</span>
             <button type="button" class="px-4 py-2 rounded-lg text-xs font-semibold text-white shadow-xs" style="background-color: ${primaryHex}">Action</button>

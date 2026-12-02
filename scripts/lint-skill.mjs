@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// Soát câu chữ của skill trước khi giao: bắt những câu nói màu, mức nặng của nút mà không trỏ về
-// luật gốc, và những lý lẽ chủ dự án đã bác (references/locked-rules.md) quay lại trong spec.
+// Soát câu chữ của kho spec references/app-ui-ux trước khi giao: bắt những câu nói màu, mức nặng của nút
+// mà không trỏ về luật gốc, và những lý lẽ chủ dự án đã bác (references/app-ui-ux/locked-rules.md) quay lại trong spec.
 // Máy chỉ bắt được chữ, không hiểu nghĩa: không báo gì chưa chắc là đúng, báo thì phải đọc lại.
 //
-//   node skills/ui-ux/scripts/lint-skill.mjs              chỉ các dòng mới thêm/sửa so với HEAD
-//   node skills/ui-ux/scripts/lint-skill.mjs --all        toàn bộ file .md của skill (để rà lại)
-//   node skills/ui-ux/scripts/lint-skill.mjs <file.md>…   toàn bộ các file chỉ định
+//   node scripts/lint-skill.mjs              chỉ các dòng mới thêm/sửa so với HEAD
+//   node scripts/lint-skill.mjs --all        toàn bộ file .md của references/app-ui-ux (để rà lại)
+//   node scripts/lint-skill.mjs <file.md>…   toàn bộ các file chỉ định
 //
 // Chạy từ gốc repo vibe-design-harness. Có lỗi thì thoát mã 1.
 
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const skillDir = "skills/ui-ux";
+const skillDir = "references/app-ui-ux";
 
 // Lý lẽ từng dẫn tới bản sai (locked-rules.md, dòng 1 và 3).
 const rejectedArgumentPattern =
@@ -27,8 +27,6 @@ const rebuttalPattern = /bác|đã dính|chưa đủ|không làm .{0,40}hết ng
 const dangerDecisionPattern =
   /không đỏ|nút nguy hiểm|isDestructive|nền `?rose-500\/1[05]|chữ `?rose-700|đỏ như hộp xoá|không `?rose/i;
 // Câu chọn nút nền đặc.
-// Chỉ câu gán vai nút chính ("là `primary`", "một nút `primary`", nút `primary` "Nhãn"), không câu mô tả
-// ("đứng cạnh nút `primary`", "nút `primary` đổi sang `primary-hover`": báo nhầm 27/09/2026).
 const primaryDecisionPattern = /(là|thành|sang|dùng) (nút )?`primary`(?!-)|(một|duy nhất) nút `primary`|nút `primary` (duy nhất|["“])|`primary` "/;
 // "Không đỏ" của một thứ không phải hành động (tiêu đề lỗi, chấm chưa đọc, câu "đã dừng") dựa vào luật màu
 // mang nghĩa (M4, M7, M30), không phải I4: gắn I4 vào đó là sai nghĩa.
@@ -36,12 +34,13 @@ const dangerRulePattern = /\bI4\b|\bM(4|7|30)\b|locked-rules/;
 const primaryRulePattern = /\bI[23]\b|ngoại lệ có tên|locked-rules/;
 
 function listSkillMarkdown(directory) {
+  if (!existsSync(directory)) return [];
   return readdirSync(directory).flatMap((name) => {
-    const path = join(directory, name);
+    const filePath = join(directory, name);
 
-    if (statSync(path).isDirectory()) return listSkillMarkdown(path);
+    if (statSync(filePath).isDirectory()) return listSkillMarkdown(filePath);
 
-    return path.endsWith(".md") ? [path] : [];
+    return filePath.endsWith(".md") ? [filePath] : [];
   });
 }
 
@@ -75,23 +74,17 @@ function collectChangedLines() {
     encoding: "utf8",
   })
     .split("\n")
-    .filter((path) => path.endsWith(".md"));
+    .filter((filePath) => filePath.endsWith(".md"));
 
-  for (const path of untracked) changedLines.set(path, "all");
+  for (const filePath of untracked) changedLines.set(filePath, "all");
 
   return changedLines;
 }
 
-// Chia file thành khối: một gạch đầu dòng (kể cả các dòng thụt nối theo), một dòng bảng, hoặc
-// một đoạn văn. Luật và lý do thường nằm cùng khối, không cùng dòng. Mỗi khối mang thêm chữ của
-// các khối cha (đoạn dẫn ngay trên danh sách, gạch đầu dòng thụt ít hơn): gạch con dưới dòng
-// "Lý lẽ đã bị bác:" hay dưới một gạch đã ghi `I4` thì đọc cả phần cha.
 function splitBlocks(text) {
   const blocks = [];
   let current = null;
   let parents = [];
-  // Luật hay mục đang đứng trong (dòng "**I4. …**" hoặc tiêu đề #): bảng và đoạn nằm trong
-  // chính luật I4 thì đã ở đúng chỗ, không cần ghi lại mã.
   let sectionText = "";
   let isInCodeFence = false;
 
@@ -119,7 +112,6 @@ function splitBlocks(text) {
     const isBlockStart = isBullet || /^\s*\||^#/.test(line);
 
     if (isBlockStart || !current) {
-      // Đoạn văn đứng trước mọi gạch đầu dòng, nên thụt -1.
       const indent = isBullet ? line.match(/^\s*/)[0].length : -1;
 
       parents = parents.filter((parent) => parent.indent < indent);
@@ -146,7 +138,6 @@ function lintBlock(block) {
   const problems = [];
   const { text } = block;
   const fullText = `${block.contextText}\n${text}`;
-  // "Không dùng khuôn … nút `primary` đen" là câu bác, không phải câu chọn primary.
   const textWithoutNegatedPrimary = text.replace(/không[^.;:]{0,60}`primary`/gi, "");
 
   if (rejectedArgumentPattern.test(text) && downgradePattern.test(text) && !rebuttalPattern.test(fullText)) {
@@ -166,8 +157,8 @@ function lintBlock(block) {
   return problems;
 }
 
-function lintFile(path, changedLines) {
-  const blocks = splitBlocks(readFileSync(path, "utf8"));
+function lintFile(filePath, changedLines) {
+  const blocks = splitBlocks(readFileSync(filePath, "utf8"));
   const findings = [];
 
   for (const block of blocks) {
@@ -181,7 +172,7 @@ function lintFile(path, changedLines) {
       if (!isTouched) continue;
     }
 
-    for (const problem of lintBlock(block)) findings.push({ path, line: block.startLine, problem, text: block.text });
+    for (const problem of lintBlock(block)) findings.push({ path: filePath, line: block.startLine, problem, text: block.text });
   }
 
   return findings;
@@ -192,68 +183,79 @@ const isAll = args.includes("--all");
 const explicitFiles = args.filter((arg) => !arg.startsWith("--"));
 let targets;
 
-if (explicitFiles.length) targets = new Map(explicitFiles.map((path) => [path, "all"]));
-else if (isAll) targets = new Map(listSkillMarkdown(skillDir).map((path) => [path, "all"]));
+if (explicitFiles.length) targets = new Map(explicitFiles.map((filePath) => [filePath, "all"]));
+else if (isAll) targets = new Map(listSkillMarkdown(skillDir).map((filePath) => [filePath, "all"]));
 else targets = collectChangedLines();
 
-// Người cài bằng `npx skills add` chỉ có thư mục skill, nên version nằm ở hai chỗ: plugin.json cho
-// marketplace, skills/ui-ux/VERSION cho check-update.mjs. Tăng một chỗ quên chỗ kia thì bên kia
-// báo sai bản.
+// Kiểm tra version hợp lệ từ package.json (và đối chiếu VERSION trong skillDir nếu có).
 function lintVersionFiles() {
-  const pluginVersion = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf8")).version;
-  const skillVersion = readFileSync(join(skillDir, "VERSION"), "utf8").trim();
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  const pkgVersion = String(pkg.version || "").trim();
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkgVersion)) {
+    return [
+      {
+        path: "package.json",
+        line: 1,
+        problem: `Version trong package.json không hợp lệ (${pkgVersion}).`,
+        text: pkgVersion,
+      },
+    ];
+  }
 
-  if (pluginVersion === skillVersion) return [];
+  const versionFilePath = join(skillDir, "VERSION");
+  if (!existsSync(versionFilePath)) return [];
+
+  const skillVersion = readFileSync(versionFilePath, "utf8").trim();
+  if (pkgVersion === skillVersion) return [];
 
   return [
     {
-      path: join(skillDir, "VERSION"),
+      path: versionFilePath,
       line: 1,
-      problem: `VERSION (${skillVersion}) lệch plugin.json (${pluginVersion}): tăng version thì sửa cả hai.`,
+      problem: `VERSION (${skillVersion}) lệch package.json (${pkgVersion}): tăng version thì sửa cả hai.`,
       text: skillVersion,
     },
   ];
 }
 
-// Trần cỡ file: SKILL.md và bộ "luôn mở" bị nạp ở mọi task, file references lớn quá thì một đề
-// nạp cả phần không dùng. Vượt trần thì tách theo loại việc (DEVELOP.md, "Giữ skill nhẹ"),
-// đo bằng scripts/measure-skill.mjs. Số là KB.
+// Trần cỡ file (KB): SKILL.md và bộ "luôn mở" cần giữ gọn để tránh phình ngữ cảnh.
 const skillFileLimitKb = 48;
 const alwaysOpenLimitKb = 95;
 const referenceFileLimitKb = 70;
 const alwaysOpenFiles = ["principles.md", "budgets.md", "brand-tokens.md", "checklist.md", "locked-rules.md"];
-// File đã quá trần, đang chờ tách. Tách xong thì xoá khỏi đây.
 const filesWaitingSplit = new Set([]);
 
 function lintFileSizes() {
   const findings = [];
   const toKb = (byteCount) => Math.round(byteCount / 1024);
-  const skillPath = join(skillDir, "SKILL.md");
-  const skillKb = toKb(statSync(skillPath).size);
-
-  if (skillKb > skillFileLimitKb) {
-    findings.push({ path: skillPath, line: 1, problem: `SKILL.md ${skillKb}KB, trần ${skillFileLimitKb}KB.`, text: "" });
+  const skillPath = existsSync(join(skillDir, "SKILL.md")) ? join(skillDir, "SKILL.md") : "SKILL.md";
+  if (existsSync(skillPath)) {
+    const skillKb = toKb(statSync(skillPath).size);
+    if (skillKb > skillFileLimitKb) {
+      findings.push({ path: skillPath, line: 1, problem: `SKILL.md ${skillKb}KB, trần ${skillFileLimitKb}KB.`, text: "" });
+    }
   }
 
+  const presentAlwaysOpen = alwaysOpenFiles.filter((fileName) => existsSync(join(skillDir, fileName)));
   const alwaysOpenKb = toKb(
-    alwaysOpenFiles.reduce((total, fileName) => total + statSync(join(skillDir, "references", fileName)).size, 0),
+    presentAlwaysOpen.reduce((total, fileName) => total + statSync(join(skillDir, fileName)).size, 0),
   );
 
   if (alwaysOpenKb > alwaysOpenLimitKb) {
     findings.push({
-      path: join(skillDir, "references"),
+      path: skillDir,
       line: 1,
-      problem: `Bộ luôn mở (${alwaysOpenFiles.join(", ")}) ${alwaysOpenKb}KB, trần ${alwaysOpenLimitKb}KB.`,
+      problem: `Bộ luôn mở (${presentAlwaysOpen.join(", ")}) ${alwaysOpenKb}KB, trần ${alwaysOpenLimitKb}KB.`,
       text: "",
     });
   }
 
-  for (const path of listSkillMarkdown(join(skillDir, "references"))) {
-    const fileKb = toKb(statSync(path).size);
-    const relativePath = relative(skillDir, path);
+  for (const filePath of listSkillMarkdown(skillDir)) {
+    const fileKb = toKb(statSync(filePath).size);
+    const relativePath = relative(skillDir, filePath);
 
     if (fileKb > referenceFileLimitKb && !filesWaitingSplit.has(relativePath)) {
-      findings.push({ path, line: 1, problem: `${relativePath} ${fileKb}KB, trần ${referenceFileLimitKb}KB.`, text: "" });
+      findings.push({ path: filePath, line: 1, problem: `${relativePath} ${fileKb}KB, trần ${referenceFileLimitKb}KB.`, text: "" });
     }
   }
 
@@ -262,8 +264,8 @@ function lintFileSizes() {
 
 // locked-rules.md là chỗ ghi các lý lẽ đã bác, chính nó không phải spec.
 const findings = [...targets]
-  .filter(([path]) => !path.endsWith("locked-rules.md"))
-  .flatMap(([path, changedLines]) => lintFile(path, changedLines))
+  .filter(([filePath]) => !filePath.endsWith("locked-rules.md"))
+  .flatMap(([filePath, changedLines]) => lintFile(filePath, changedLines))
   .concat(lintVersionFiles())
   .concat(lintFileSizes());
 

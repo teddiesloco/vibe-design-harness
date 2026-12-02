@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeDesign-Harness v4.0.0 — Visual &amp; Diagnostic Specimen</title>
+  <style>
+    :root { --bg: #fafafa; --card: #ffffff; --ink: #09090b; --muted: #52525b; --border: #e4e4e7; --primary: #4f46e5; --danger-bg: rgba(225, 29, 72, 0.1); --danger-fg: #be123c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    body.amoled { --bg: #000000; --card: #0a0a0a; --ink: #fafafa; --muted: #a1a1aa; --border: #27272a; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
+    header { position: sticky; top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,0.8); backdrop-filter: blur(16px); }
+    body.amoled header { background: rgba(10,10,10,0.85); }
+    body.opaque header { backdrop-filter: none; background: var(--card); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn[aria-pressed="true"] { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .state-panel { display: none; }
+    .state-panel.active { display: grid; gap: 16px; }
+    .skeleton { height: 18px; border-radius: 6px; background: var(--border); margin-bottom: 10px; }
+    .error-box { background: var(--danger-bg); color: var(--danger-fg); border: 1px solid rgba(225, 29, 72, 0.25); border-radius: 12px; padding: 16px; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
+    p { margin: 0; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header data-testid="specimen-header">
+      <h1>VibeDesign-Harness v4.0.0 Specimen</h1>
+      <div class="controls" data-testid="state-switcher">
+        <button type="button" class="btn" data-state="populated" aria-pressed="true" onclick="showState('populated')">Populated</button>
+        <button type="button" class="btn" data-state="loading" aria-pressed="false" onclick="showState('loading')">Loading</button>
+        <button type="button" class="btn" data-state="empty" aria-pressed="false" onclick="showState('empty')">Empty</button>
+        <button type="button" class="btn" data-state="error" aria-pressed="false" onclick="showState('error')">Error</button>
+        <button type="button" class="btn" data-testid="toggle-opaque" aria-pressed="false" onclick="document.body.classList.toggle('opaque');this.setAttribute('aria-pressed',document.body.classList.contains('opaque'))">Toggle Opaque</button>
+        <button type="button" class="btn" data-testid="toggle-amoled" aria-pressed="false" onclick="document.body.classList.toggle('amoled');this.setAttribute('aria-pressed',document.body.classList.contains('amoled'))">Toggle AMOLED</button>
+      </div>
+    </header>
+    <main>
+      <div id="state-populated" class="state-panel active">
+        <div class="grid">
+          <section class="card">
+            <h2>105+ Tiered Gates (Populated)</h2>
+            <p>Floor, Reflex, and Advisory offline rules across Web and Native Mobile stacks.</p>
+          </section>
+          <section class="card">
+            <h2>Treatment &amp; 4 Style Systems</h2>
+            <p>5-axis diagnosis, standing project chart, visit follow-up, and brand-preserving styles.</p>
+          </section>
+        </div>
+      </div>
+      <div id="state-loading" class="state-panel">
+        <section class="card" aria-busy="true">
+          <h2>Loading Diagnostic Report</h2>
+          <div class="skeleton" style="width: 45%"></div>
+          <div class="skeleton" style="width: 85%"></div>
+          <div class="skeleton" style="width: 65%"></div>
+        </section>
+      </div>
+      <div id="state-empty" class="state-panel">
+        <section class="card">
+          <h2>Empty — No Visits Recorded Yet</h2>
+          <p>Run <code>npx vibe-design-harness review ./src</code> to create your first baseline visit.</p>
+        </section>
+      </div>
+      <div id="state-error" class="state-panel">
+        <section class="error-box" role="alert">
+          <h2>Error — Target Path Not Found (E-v4-comprehensive-upgrade-001)</h2>
+          <p>Verify the directory path and re-run <code>npx vibe-design-harness scan ./src</code>.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    function showState(name) {
+      document.querySelectorAll('.state-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('state-' + name).classList.add('active');
+      document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === name)));
+    }
+  </script>
+</body>
+</html>

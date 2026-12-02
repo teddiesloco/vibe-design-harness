@@ -129,6 +129,10 @@ function loadPlaywright(playwrightDir) {
 }
 
 async function launchBrowser(chromium) {
+  const execPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  if (execPath) {
+    return chromium.launch({ executablePath: execPath });
+  }
   try {
     return await chromium.launch();
   } catch {

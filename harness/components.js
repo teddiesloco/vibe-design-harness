@@ -1,30 +1,22 @@
 /**
- * VibeDesign-Harness Curated Pro Component Catalog (v1.6.0 — AGS Studio Craft Floor Compliant)
+ * VibeDesign-Harness Curated Pro Component Catalog (v4.0.0 — Studio Craft Floor Compliant)
  * 100% Pure Vanilla JS + Modern Tailwind CSS
- * Pre-tested, theme-aware, zero-slop components (passes all 30+ deterministic lint gates).
+ * Pre-tested, theme-aware, zero-slop components (passes all 130 deterministic lint gates).
  */
 
 export const COMPONENTS = {
     // 1. HERO SPOTLIGHT
     hero_spotlight: {
         name: "Hero Editorial & Architectural Focus",
-        description: "High-contrast architectural header with crisp status pill, balanced measure headline, and dual CTA buttons.",
+        description: "High-contrast architectural header with balanced measure headline and dual CTA buttons.",
         render: (theme, data = {}) => {
-            const title = data.title || "The Autonomous AI Engine for High-Velocity Teams";
-            const subtitle = data.subtitle || "Stop stitching fragmented tools. Scaffold, audit, and deploy high-converting digital assets in seconds with zero design slop.";
+            const title = data.title || "The Autonomous UI/UX Engine for High-Velocity Teams";
+            const subtitle = data.subtitle || "Stop stitching fragmented tools. Scaffold, audit, and verify web, dashboard, and native mobile surfaces with zero design slop.";
             const ctaPrimary = data.ctaPrimary || "Get Started Free";
             const ctaSecondary = data.ctaSecondary || "Explore Live Demo";
 
             return `
 <section class="relative overflow-hidden pt-24 pb-20 md:pt-32 md:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-  <!-- Status Pill -->
-  <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium mb-8 border transition-all"
-       style="background: ${theme.surface}; border-color: ${theme.border}; color: ${theme.textMain}; padding: 8px 16px;">
-    <span class="w-2 h-2 rounded-full" style="background: ${theme.accent};"></span>
-    <span>Engineered for AI Coding Agents & Production Teams</span>
-    <span class="text-xs opacity-60">→</span>
-  </div>
-
   <!-- Hero Typography -->
   <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight max-w-4xl mx-auto leading-[1.08] mb-6"
       style="color: ${theme.textMain}; font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.08;">
@@ -38,13 +30,13 @@ export const COMPONENTS = {
 
   <!-- CTA Action Group -->
   <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-    <a href="#get-started" 
-       class="w-full sm:w-auto px-7 py-3.5 rounded-lg font-semibold text-sm transition-all shadow-sm hover:opacity-90 active:scale-[0.98] text-center text-white"
+    <a href="#get-started"
+       class="w-full sm:w-auto px-7 py-3.5 rounded-lg font-semibold text-sm transition-[transform,opacity] duration-200 shadow-sm hover:opacity-90 active:scale-[0.98] text-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
        style="background: ${theme.accent}; color: #ffffff; padding: 14px 28px;">
       ${ctaPrimary}
     </a>
-    <a href="#demo" 
-       class="w-full sm:w-auto px-7 py-3.5 rounded-lg font-medium text-sm border transition-all hover:opacity-90 active:scale-[0.98] text-center"
+    <a href="#demo"
+       class="w-full sm:w-auto px-7 py-3.5 rounded-lg font-medium text-sm border transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[0.98] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
        style="border-color: ${theme.border}; color: ${theme.textMain}; background: ${theme.surface}; padding: 14px 28px;">
       ${ctaSecondary}
     </a>
@@ -56,14 +48,14 @@ export const COMPONENTS = {
     // 2. BENTO GRID
     bento_grid: {
         name: "Asymmetric Bento Grid",
-        description: "4-card modern responsive grid featuring visual hierarchy, interactive hover borders, and semantic tags.",
+        description: "4-card responsive asymmetric grid featuring visual hierarchy, crisp hairline borders, and semantic tags.",
         render: (theme, data = {}) => {
             const cards = data.cards || [
                 {
-                    title: "Zero-Token UI Linter",
-                    desc: "Deterministic 30-gate engine purging generic purple gradients, AI-slop fonts, and unstyled tags in under 1ms.",
+                    title: "130-Gate Multi-Stack Linter",
+                    desc: "Deterministic Floor/Reflex/Advisory engine purging web and native mobile anti-patterns across React, SwiftUI, Compose, and Flutter.",
                     tag: "DETERMINISTIC",
-                    meta: "30+ GATES",
+                    meta: "130 GATES",
                     col: "col-span-1 md:col-span-2 lg:col-span-8"
                 },
                 {
@@ -74,15 +66,15 @@ export const COMPONENTS = {
                     col: "col-span-1 md:col-span-1 lg:col-span-4"
                 },
                 {
-                    title: "14 Design System Themes",
-                    desc: "Instant Swiss Minimalism, Luxury Editorial, Quiet Luxury, Nordic Sage, and Linear token injection.",
-                    tag: "MULTI-THEME",
-                    meta: "TOKENS",
+                    title: "10 Web + 9 Mobile Faces",
+                    desc: "Battle-tested dashboard and mobile app architectures paired with 4 brand-preserving style systems.",
+                    tag: "ARCHITECTURE",
+                    meta: "110+ SPECS",
                     col: "col-span-1 md:col-span-1 lg:col-span-4"
                 },
                 {
-                    title: "12 Post-Processing Flows",
-                    desc: "Built-in Audit, Critique, Polish, Distill, Bolder, Quieter, and Harden flows for studio refinement.",
+                    title: "28 Design Commands & Treatment",
+                    desc: "Structured review, triage, project chart, visit follow-up, and 4 Surface Modes exposed over CLI and 27 MCP tools.",
                     tag: "CRAFT FLOOR",
                     meta: "MCP READY",
                     col: "col-span-1 md:col-span-2 lg:col-span-8"
@@ -92,20 +84,20 @@ export const COMPONENTS = {
             return `
 <section id="features" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
   <div class="text-center max-w-3xl mx-auto mb-16">
-    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4" style="color: ${theme.textMain}; font-size: clamp(1.875rem, 3vw, 2.5rem); line-height: 1.15;">Everything you need to ship studio-grade assets</h2>
-    <p class="text-base" style="color: ${theme.textMuted};">Composable design primitives verified against 30+ deterministic anti-slop rules.</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4" style="color: ${theme.textMain}; font-size: clamp(1.875rem, 3vw, 2.5rem); line-height: 1.15;">Everything you need to ship studio-grade interfaces</h2>
+    <p class="text-base" style="color: ${theme.textMuted};">Composable UI/UX primitives verified against 130 deterministic anti-slop rules.</p>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
     ${cards.map((c) => `
-    <div class="${c.col} p-8 rounded-xl border relative overflow-hidden group transition-all duration-300 hover:-translate-y-0.5"
+    <div class="${c.col} p-8 rounded-xl border relative overflow-hidden group transition-transform duration-300 hover:-translate-y-0.5"
          style="background: ${theme.surface}; border-color: ${theme.border}; padding: 32px;">
       <div class="flex items-center justify-between mb-6">
         <span class="px-2.5 py-1 rounded text-[11px] font-mono tracking-wide font-medium"
               style="background: ${theme.bg}; color: ${theme.accent}; border: 1px solid ${theme.border}; padding: 4px 10px;">
           ${c.tag}
         </span>
-        <span class="text-xs font-mono opacity-50" style="color: ${theme.textMuted};">${c.meta || ''}</span>
+        <span class="text-xs font-mono opacity-60" style="color: ${theme.textMuted};">${c.meta || ''}</span>
       </div>
       <h3 class="text-xl font-semibold mb-2" style="color: ${theme.textMain}; font-size: 1.25rem; line-height: 1.35;">${c.title}</h3>
       <p class="text-sm leading-relaxed" style="color: ${theme.textMuted};">${c.desc}</p>
@@ -125,8 +117,8 @@ export const COMPONENTS = {
                     name: "Starter Kit",
                     price: "$0",
                     period: "/forever",
-                    desc: "For solo builders and creators scaffolding initial concepts.",
-                    features: ["30-Gate Zero-Token UI Linter", "6 Essential Design Themes", "10 Visual Prompt Domains", "Open-Source CLI & MCP"],
+                    desc: "For solo builders and engineers auditing initial prototypes.",
+                    features: ["130-Gate Multi-Stack Linter", "15 Design Themes & AMOLED Mode", "4 Landing Page Archetypes", "Open-Source CLI & 27 MCP Tools"],
                     cta: "Start Free",
                     featured: false
                 },
@@ -134,17 +126,17 @@ export const COMPONENTS = {
                     name: "Pro Engineer",
                     price: "$29",
                     period: "/month",
-                    desc: "For professional AI engineers and full-stack product teams.",
-                    features: ["All 14 Premium Themes", "All 30+ Visual Domains", "12 Post-Processing Commands", "PRODUCT.md + DESIGN.md Generator", "Priority MCP Gateway"],
+                    desc: "For product teams shipping web apps, dashboards, and mobile apps.",
+                    features: ["10 Web + 9 Mobile App Faces", "Treatment Workflow & Project Chart", "28 Design Commands + 4 Surface Modes", "PRODUCT.md + DESIGN.md + SITE.md", "Live Playwright & Alignment Lens"],
                     cta: "Upgrade to Pro",
                     featured: true
                 },
                 {
-                    name: "Enterprise Studio",
+                    name: "Studio Team",
                     price: "$99",
                     period: "/month",
-                    desc: "For digital agencies and multi-agent automated production swarms.",
-                    features: ["Unlimited Custom Themes", "Automated CI/CD Quality Gates", "Multi-Tenant Agent Hooks", "Dedicated SLA & Support"],
+                    desc: "For agencies and multi-agent UI engineering pipelines.",
+                    features: ["Custom Theme & Waiver Policies", "Automated CI/CD Quality Gates", "Cross-Platform Token Compilers", "Dedicated Architecture Support"],
                     cta: "Contact Team",
                     featured: false
                 }
@@ -159,7 +151,7 @@ export const COMPONENTS = {
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
     ${tiers.map(t => `
-    <div class="p-8 rounded-2xl border flex flex-col justify-between relative transition-all duration-300 ${t.featured ? 'z-10' : ''}"
+    <div class="p-8 rounded-2xl border flex flex-col justify-between relative transition-shadow duration-300 hover:shadow-md ${t.featured ? 'z-10' : ''}"
          style="background: ${t.featured ? theme.surface : theme.bg}; border-color: ${t.featured ? theme.accent : theme.border}; padding: 32px;">
       ${t.featured ? `<div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold text-white tracking-wide" style="background: ${theme.accent}; color: #ffffff; padding: 4px 12px;">RECOMMENDED</div>` : ''}
       <div>
@@ -177,7 +169,7 @@ export const COMPONENTS = {
           </li>`).join('')}
         </ul>
       </div>
-      <button class="w-full py-3 rounded-lg font-semibold text-sm transition-all ${t.featured ? 'text-white shadow-sm hover:opacity-90' : 'border hover:opacity-80'}"
+      <button type="button" class="w-full py-3 rounded-lg font-semibold text-sm transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${t.featured ? 'text-white shadow-sm hover:opacity-90' : 'border hover:opacity-80'}"
               style="background: ${t.featured ? theme.accent : 'transparent'}; border-color: ${theme.border}; color: ${t.featured ? '#ffffff' : theme.textMain}; padding: 12px 20px;">
         ${t.cta}
       </button>
@@ -187,14 +179,14 @@ export const COMPONENTS = {
         }
     },
 
-    // 4. NAVBAR (Sticky Minimalist Navigation)
+    // 4. NAVBAR (Sticky Minimalist Navigation — Functional Layer Glass)
     navbar_minimal: {
         name: "Sticky Clean Navbar",
-        description: "Backdrop-blur minimalist header with logo, navigation links, and action button.",
+        description: "Functional-layer frosted header with logo, navigation links, and action button.",
         render: (theme, data = {}) => {
             const brand = data.brand || "VibeDesign";
             return `
-<header class="sticky top-0 z-50 w-full border-b backdrop-blur-md transition-all"
+<header class="sticky top-0 z-50 w-full border-b backdrop-blur-md transition-colors duration-200"
         style="background: ${theme.bg}cc; border-color: ${theme.border};">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
     <a href="#" class="flex items-center gap-2 font-bold text-lg tracking-tight" style="color: ${theme.textMain};">
@@ -208,7 +200,7 @@ export const COMPONENTS = {
       <a href="#docs" class="hover:opacity-80 transition-opacity">Docs</a>
     </nav>
     <div class="flex items-center gap-3">
-      <a href="#get-started" class="px-4 py-2 rounded-md text-xs font-semibold text-white transition-all hover:opacity-90"
+      <a href="#get-started" class="px-4 py-2 rounded-md text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2"
          style="background: ${theme.accent}; color: #ffffff; padding: 8px 16px;">
         Get Started
       </a>
@@ -221,7 +213,7 @@ export const COMPONENTS = {
     // 5. FOOTER (Minimalist Clean Footer)
     footer_minimal: {
         name: "Clean Minimalist Footer",
-        description: "Standard compliant footer with copyright, links, and system status indicator.",
+        description: "Standard compliant footer with copyright, links, and static status indicator.",
         render: (theme, data = {}) => {
             const brand = data.brand || "VibeDesign-Harness";
             const year = new Date().getFullYear();
@@ -246,7 +238,6 @@ export const COMPONENTS = {
     }
 };
 
-// Aliases so both getComponent('navbar') and getComponent('navbar_minimal') work seamlessly
 COMPONENTS.navbar = COMPONENTS.navbar_minimal;
 COMPONENTS.footer = COMPONENTS.footer_minimal;
 

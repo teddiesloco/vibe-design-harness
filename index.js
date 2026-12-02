@@ -1,9 +1,44 @@
 /**
- * VibeDesign-Harness (v3.2.0) — Unified UI/UX Design System, App & Mobile Prototype Architecture,
- * Scroll Choreography, Reverse Token Extractor & Interactive Truth Engine
+ * VibeDesign-Harness (v4.0.0) — Unified Multi-Stack UI/UX Design System, Treatment & Remediation Engine,
+ * App & Mobile Prototype Architecture, Scroll Choreography, Landing Archetypes,
+ * Reverse Token Extractor & Interactive Truth Engine
  * 100% Pure JavaScript (Zero Python Dependency, Single-Purpose UI/UX Engineering)
  */
-import { checkFile, fixContent, loadLocalConfig, listLintRules, BANNED_PATTERNS, REQUIRED_PATTERNS } from './harness/ui_linter.js';
+import {
+    checkFile,
+    fixContent,
+    loadLocalConfig,
+    loadWaivers,
+    listLintRules,
+    stripCodeNoiseForProse,
+    stripErrorThrowAndLogNoise,
+    countProseEmDashes,
+    BANNED_PATTERNS,
+    REQUIRED_PATTERNS
+} from './harness/ui_linter.js';
+import {
+    SUPPORTED_STACKS,
+    detectProjectStacks,
+    inferFileStack,
+    walkTargetFiles,
+    loadChartWaivers,
+    scanFileMultiStack,
+    scanProjectUI
+} from './harness/multistack_detector.js';
+import {
+    STYLE_SYSTEMS,
+    listStyleSystems,
+    getStyleSystem,
+    applyStyleDirection,
+    generateProjectChart,
+    readProjectChart,
+    saveProjectChart,
+    diagnoseUIProject,
+    formatVisitMarkdown,
+    recordVisitReport,
+    compareVisits,
+    getAntiSlopReference
+} from './harness/treatment_engine.js';
 import {
     generateDesignMD,
     getTheme,
@@ -16,8 +51,25 @@ import {
     checkVietnameseFontSupport
 } from './harness/ags_design_engine.js';
 import { getComponent, listComponents, PRO_COMPONENTS } from './harness/components.js';
-import { scaffoldLandingPage } from './harness/landing_assembler.js';
-import { CRAFT_FLOOR, DESIGN_COMMANDS, listDesignCommands, getDesignCommand, generateProductMD } from './harness/design_commands.js';
+import {
+    LANDING_ARCHETYPES,
+    recommendLandingArchetype,
+    getLandingReference,
+    generateSiteArchitectureMD,
+    scaffoldLandingPage
+} from './harness/landing_assembler.js';
+import {
+    CRAFT_FLOOR,
+    SURFACE_MODES,
+    TASTE_HOUSE_RULES,
+    DESIGN_COMMANDS,
+    recommendSurfaceMode,
+    classifySurfaceKind,
+    evaluatePreEmitCritique,
+    listDesignCommands,
+    getDesignCommand,
+    generateProductMD
+} from './harness/design_commands.js';
 import {
     DASHBOARD_FACE_AXES,
     DASHBOARD_FACES,
@@ -70,13 +122,14 @@ export async function fetchRemoteRules() {
         if (response.ok) {
             return await response.json();
         }
-    } catch (e) {
+    } catch {
         // Fallback to local rules
     }
     return null;
 }
 
 export {
+    // Design Engine & Themes
     generateDesignMD,
     getTheme,
     registerTheme,
@@ -86,19 +139,56 @@ export {
     VIETNAMESE_SAFE_FONTS,
     hasVietnameseDiacritics,
     checkVietnameseFontSupport,
+    // Components & Landing Archetypes
     getComponent,
     listComponents,
     PRO_COMPONENTS,
+    LANDING_ARCHETYPES,
+    recommendLandingArchetype,
+    getLandingReference,
+    generateSiteArchitectureMD,
     scaffoldLandingPage,
+    // Tiered Linter & Multi-Stack Scanner
     loadLocalConfig,
+    loadWaivers,
     listLintRules,
+    stripCodeNoiseForProse,
+    stripErrorThrowAndLogNoise,
+    countProseEmDashes,
     BANNED_PATTERNS,
     REQUIRED_PATTERNS,
+    SUPPORTED_STACKS,
+    detectProjectStacks,
+    inferFileStack,
+    walkTargetFiles,
+    loadChartWaivers,
+    scanFileMultiStack,
+    scanProjectUI,
+    // Treatment Engine, Chart, Visits & 4 Style Systems
+    STYLE_SYSTEMS,
+    listStyleSystems,
+    getStyleSystem,
+    applyStyleDirection,
+    generateProjectChart,
+    readProjectChart,
+    saveProjectChart,
+    diagnoseUIProject,
+    formatVisitMarkdown,
+    recordVisitReport,
+    compareVisits,
+    getAntiSlopReference,
+    // 28 Design Commands, 4 Surface Modes, Pre-Emit Critique & House Rules
     CRAFT_FLOOR,
+    SURFACE_MODES,
+    TASTE_HOUSE_RULES,
     DESIGN_COMMANDS,
+    recommendSurfaceMode,
+    classifySurfaceKind,
+    evaluatePreEmitCritique,
     listDesignCommands,
     getDesignCommand,
     generateProductMD,
+    // App Dashboard & Mobile App Architecture
     DASHBOARD_FACE_AXES,
     DASHBOARD_FACES,
     MOBILE_APP_FACES,
@@ -115,6 +205,7 @@ export {
     runLiveUIProbe,
     scaffoldDashboardApp,
     scaffoldMobileApp,
+    // 60fps Scroll Choreography
     SCROLL_GRAMMARS,
     CHOREOGRAPHY_DEVICES,
     VISUAL_WORLDS,
@@ -122,6 +213,7 @@ export {
     verifyScrollFingerprint,
     getScrollChoreographyReference,
     scaffoldScrollStoryPage,
+    // Reverse Extractor, DTCG Compiler, Material Spec & Thesis Preview
     TWO_LAYER_MATERIAL_SPEC,
     DEFAULT_DTCG_TOKENS,
     hexToRgb,
@@ -135,22 +227,58 @@ export {
 export default {
     lintUI,
     fixUI,
+    fetchRemoteRules,
     generateDesignMD,
     getTheme,
     registerTheme,
     listThemes,
+    THEMES,
     VIETNAMESE_FONT_BLACKLIST,
     VIETNAMESE_SAFE_FONTS,
     hasVietnameseDiacritics,
     checkVietnameseFontSupport,
     getComponent,
     listComponents,
+    PRO_COMPONENTS,
+    LANDING_ARCHETYPES,
+    recommendLandingArchetype,
+    getLandingReference,
+    generateSiteArchitectureMD,
     scaffoldLandingPage,
-    fetchRemoteRules,
     loadLocalConfig,
+    loadWaivers,
     listLintRules,
+    stripCodeNoiseForProse,
+    stripErrorThrowAndLogNoise,
+    countProseEmDashes,
+    BANNED_PATTERNS,
+    REQUIRED_PATTERNS,
+    SUPPORTED_STACKS,
+    detectProjectStacks,
+    inferFileStack,
+    walkTargetFiles,
+    loadChartWaivers,
+    scanFileMultiStack,
+    scanProjectUI,
+    STYLE_SYSTEMS,
+    listStyleSystems,
+    getStyleSystem,
+    applyStyleDirection,
+    generateProjectChart,
+    readProjectChart,
+    saveProjectChart,
+    diagnoseUIProject,
+    formatVisitMarkdown,
+    recordVisitReport,
+    compareVisits,
+    getAntiSlopReference,
     CRAFT_FLOOR,
+    SURFACE_MODES,
+    TASTE_HOUSE_RULES,
     DESIGN_COMMANDS,
+    recommendSurfaceMode,
+    classifySurfaceKind,
+    evaluatePreEmitCritique,
     listDesignCommands,
     getDesignCommand,
     generateProductMD,
