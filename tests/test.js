@@ -344,6 +344,12 @@ const inlineNoReasonAttempt = lintUI('<!-- vibe-disable transition-all --><div c
 assert.strictEqual(inlineNoReasonAttempt.passed, false, 'Inline vibe-disable without >=12-char reason must be rejected');
 assert(inlineNoReasonAttempt.rejectedWaivers.some(w => w.rule === 'transition-all' && w.code === 'E-v4-comprehensive-upgrade-002'));
 
+const nonStringReasonAttempt = lintUI('<div class="bg-zinc-950 font-sans transition-all">Box</div>', {
+    waivers: [{ rule: 'transition-all', reason: {} }]
+});
+assert.strictEqual(nonStringReasonAttempt.passed, false, 'Non-string waiver reason ({}) must be rejected instead of coercing to [object Object]');
+assert(nonStringReasonAttempt.rejectedWaivers.some(w => w.code === 'E-v4-comprehensive-upgrade-002'));
+
 const shortWaiverAttempt = lintUI('<div class="bg-zinc-950 font-sans transition-all">Box</div>', {
     waivers: [{ rule: 'transition-all', reason: 'too short' }]
 });
@@ -388,6 +394,7 @@ const kotlinThrowLint = lintUI(kotlinThrowCode, { stack: 'android' });
 assert(!kotlinThrowLint.findings.some(f => f.id === 'oops-error'), 'Kotlin throw/Timber.e logs with parentheses must produce 0 oops-error false positives');
 assert(!kotlinThrowLint.findings.some(f => f.id === 'marketing-buzzword' || f.id === 'unverified-claim'), 'Error-constructor strings with parentheses must produce 0 prose false positives');
 assert(!lintUI('const n = 1; // <div onClick="go()">').findings.some(f => f.id === 'clickable-div'), 'Trailing // comment must produce 0 clickable-div false positives');
+assert(!lintUI(`throw new Error('<div onClick="go()">')`).findings.some(f => f.id === 'clickable-div'), 'Error constructor strings must produce 0 clickable-div false positives');
 
 const angularRouterHtml = '<div class="bg-zinc-950 font-sans" [routerLink]="[\'/dashboard\']" (click)="track()">Dashboard</div>';
 const angularLint = lintUI(angularRouterHtml, { stack: 'web' });
@@ -679,11 +686,20 @@ const FORBIDDEN_IDENTIFIERS = [
 ];
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-let trackedFiles = [];
+const repoRootBuf = Buffer.from(repoRoot + path.sep);
+let trackedEntries = [];
 try {
-    trackedFiles = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8' })
-        .split('\0')
-        .filter(Boolean);
+    const rawList = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot });
+    let start = 0;
+    for (let i = 0; i < rawList.length; i++) {
+        if (rawList[i] === 0) {
+            if (i > start) {
+                const relBuf = rawList.subarray(start, i);
+                trackedEntries.push({ rel: relBuf.toString('utf8'), full: Buffer.concat([repoRootBuf, relBuf]) });
+            }
+            start = i + 1;
+        }
+    }
 } catch {
     // Fallback walk if executed outside git checkout (e.g. npm tarball)
     const walk = (dir) => {
@@ -691,7 +707,7 @@ try {
             if (e.name === 'node_modules' || e.name === '.git') continue;
             const full = path.join(dir, e.name);
             if (e.isDirectory()) walk(full);
-            else trackedFiles.push(path.relative(repoRoot, full));
+            else trackedEntries.push({ rel: path.relative(repoRoot, full), full });
         }
     };
     walk(repoRoot);
@@ -700,12 +716,12 @@ try {
 const leakMatches = [];
 const binaryExts = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.ttf', '.eot', '.zip', '.tar', '.gz', '.mp4', '.webm', '.mov']);
 let scannedTextFiles = 0;
-for (const rel of trackedFiles) {
-    const ext = path.extname(rel).toLowerCase();
+for (const entry of trackedEntries) {
+    const ext = path.extname(entry.rel).toLowerCase();
     if (binaryExts.has(ext)) continue;
-    const full = path.join(repoRoot, rel);
-    if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) continue;
-    const rawBuf = fs.readFileSync(full);
+    assert(fs.existsSync(entry.full), `Tracked file missing from working tree: ${entry.rel}`);
+    if (fs.statSync(entry.full).isDirectory()) continue;
+    const rawBuf = fs.readFileSync(entry.full);
     if (rawBuf.subarray(0, 8192).includes(0)) continue;
     scannedTextFiles++;
     const lines = rawBuf.toString('utf8').split('\n');
@@ -713,7 +729,7 @@ for (const rel of trackedFiles) {
         const lowerLine = lines[i].toLowerCase();
         for (const term of FORBIDDEN_IDENTIFIERS) {
             if (lowerLine.includes(term)) {
-                leakMatches.push(`${rel}:${i + 1} matched forbidden token [${term.slice(0, 2)}***${term.slice(-2)}]`);
+                leakMatches.push(`${entry.rel}:${i + 1} matched forbidden token [${term.slice(0, 2)}***${term.slice(-2)}]`);
             }
         }
     }
@@ -723,6 +739,6 @@ assert.strictEqual(
     0,
     `E-v4-comprehensive-upgrade-007: Cleanroom leak detected in tracked files:\n${leakMatches.join('\n')}`
 );
-console.log(`✅ Suite 14 Passed: 0 cleanroom leaks across ${scannedTextFiles}/${trackedFiles.length} tracked text repository files.`);
+console.log(`✅ Suite 14 Passed: 0 cleanroom leaks across ${scannedTextFiles}/${trackedEntries.length} tracked text repository files.`);
 
 console.log('\n🎉 ALL 14 UNIFIED UI/UX TEST SUITES PASSED (100% Zero Defect — v4.0.0 Ready).\n');

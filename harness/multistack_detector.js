@@ -277,10 +277,13 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
     const chartWaivers = loadChartWaivers(projectRoot);
     const ignoreRules = (projectConfig.ignoreRules || []).map(r => {
         if (typeof r === 'object' && r !== null) {
-            return { rule: r.rule || r.check || '', reason: String(r.reason || '').trim() };
+            return {
+                rule: typeof (r.rule || r.check) === 'string' ? (r.rule || r.check).trim() : '',
+                reason: typeof r.reason === 'string' ? r.reason.trim() : ''
+            };
         }
         // Bare rule strings without author justification must fail BR-001 (>=12 chars)
-        return { rule: String(r || ''), reason: '' };
+        return { rule: typeof r === 'string' ? r.trim() : '', reason: '' };
     });
     const mergedWaivers = [...fileWaivers, ...chartWaivers, ...ignoreRules];
 
@@ -337,8 +340,10 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
         }
     }
 
-    if (allWaived.length > 5 && !allWarnings.some(w => w.includes('too-many-waivers'))) {
-        allWarnings.push(`⚠️ WARN [too-many-waivers]: ${allWaived.length} active waivers (>5) across scanned project. Document intentional style choices in DESIGN.md or fix the underlying defects.`);
+    // Count distinct active waivers (one project waiver matching 6 files counts as 1 active waiver, not 6)
+    const distinctActiveWaivers = new Set(allWaived.map(w => `${w.id}::${w.reason}`));
+    if (distinctActiveWaivers.size > 5 && !allWarnings.some(w => w.includes('too-many-waivers'))) {
+        allWarnings.push(`⚠️ WARN [too-many-waivers]: ${distinctActiveWaivers.size} distinct active waivers (>5) across scanned project. Document intentional style choices in DESIGN.md or fix the underlying defects.`);
     }
 
     const blockingCount = floorCount + reflexCount + (options.strictAdvisory ? advisoryCount : 0);
@@ -356,7 +361,8 @@ export function scanProjectUI(targetPath = process.cwd(), options = {}) {
             reflex: reflexCount,
             advisory: advisoryCount,
             blocking: blockingCount,
-            waived: allWaived.length,
+            waived: distinctActiveWaivers.size,
+            waivedOccurrences: allWaived.length,
             rejectedWaivers: allRejectedWaivers.length
         },
         findings: allFindings,

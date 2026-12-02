@@ -1436,8 +1436,7 @@ export function checkFile(filePathOrContent, options = {}) {
         });
     }
 
-    // Precompute cleaned variants once for zero-noise comment, prose & throw checks
-    const commentStrippedContent = stripCommentsOnly(content);
+    // Precompute cleaned variants once for zero-noise comment, prose & error-constructor checks
     const proseContent = stripCodeNoiseForProse(content);
     const throwStrippedContent = stripErrorThrowAndLogNoise(content);
 
@@ -1445,15 +1444,13 @@ export function checkFile(filePathOrContent, options = {}) {
         const tier = rule.tier || 'reflex';
         if (tier === 'advisory' && !includeAdvisory) continue;
 
-        const targetText = rule.proseOnly
-            ? proseContent
-            : (rule.stripThrows ? throwStrippedContent : commentStrippedContent);
+        const targetText = rule.proseOnly ? proseContent : throwStrippedContent;
 
         if (!rule.pattern.test(targetText)) continue;
 
         const idLower = (rule.id || '').toLowerCase();
         const explicitInline = Boolean(rule.id && inlineIgnores.has(idLower));
-        const inlineReason = explicitInline ? String(inlineIgnores.get(idLower) || '').trim() : wildcardReason;
+        const inlineReason = explicitInline ? (typeof inlineIgnores.get(idLower) === 'string' ? inlineIgnores.get(idLower).trim() : '') : wildcardReason;
         const inlineIgnored = explicitInline || wildcardIgnore;
         const recordWaiver = waiverMap.get(idLower);
 
@@ -1469,14 +1466,14 @@ export function checkFile(filePathOrContent, options = {}) {
                 });
             } else {
                 const candidateReason = recordWaiver
-                    ? String(recordWaiver.reason || '').trim()
+                    ? (typeof recordWaiver.reason === 'string' ? recordWaiver.reason.trim() : '')
                     : inlineReason;
                 if (candidateReason.length < 12) {
                     rejectedWaivers.push({
                         rule: rule.id,
                         tier,
                         code: 'E-v4-comprehensive-upgrade-002',
-                        reason: 'Waiver rejected: justification reason must be at least 12 characters describing why this exception holds.'
+                        reason: 'Waiver rejected: justification reason must be a string of at least 12 characters describing why this exception holds.'
                     });
                 } else {
                     waived.push({
@@ -1512,9 +1509,11 @@ export function checkFile(filePathOrContent, options = {}) {
     // Editorial em-dash saturation check (CSS --vars and HTML comments excluded)
     if (scope === 'all' || scope === 'copy') {
         const emDashCount = countProseEmDashes(content);
-        const emDashInlineValid = (inlineIgnores.has('em-dash-overuse') && String(inlineIgnores.get('em-dash-overuse') || '').trim().length >= 12)
+        const emDashInlineReason = inlineIgnores.get('em-dash-overuse');
+        const emDashInlineValid = (inlineIgnores.has('em-dash-overuse') && typeof emDashInlineReason === 'string' && emDashInlineReason.trim().length >= 12)
             || (wildcardIgnore && wildcardReason.length >= 12);
-        const emDashWaiverValid = waiverMap.has('em-dash-overuse') && String(waiverMap.get('em-dash-overuse')?.reason || '').trim().length >= 12;
+        const emDashWaiverReason = waiverMap.get('em-dash-overuse')?.reason;
+        const emDashWaiverValid = waiverMap.has('em-dash-overuse') && typeof emDashWaiverReason === 'string' && emDashWaiverReason.trim().length >= 12;
         if (emDashCount >= 12 && !emDashInlineValid && !emDashWaiverValid) {
             warnings.push(`⚠️ WARN: High em-dash saturation (${emDashCount} prose instances) — common AI copywriting tell [em-dash-overuse]`);
         }
