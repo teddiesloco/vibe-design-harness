@@ -228,6 +228,19 @@ export const THEMES = {
         shadow: "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
         backdropBlur: "blur(12px)",
         mode: "dark"
+    },
+    amoled_obsidian: {
+        name: "AMOLED True-Black Obsidian",
+        bg: "#000000",
+        surface: "#0a0a0a",
+        border: "#222226",
+        textMain: "#fafafa",
+        textMuted: "#a1a1aa",
+        accent: "#22c55e",
+        font: "Plus Jakarta Sans, Be Vietnam Pro, JetBrains Mono, sans-serif",
+        radius: "10px",
+        shadow: "0 0 0 1px #222226",
+        mode: "dark"
     }
 };
 
@@ -301,7 +314,7 @@ ${extraTokens}
 - **Border Radius:** Base \`${mergedTheme.radius || '8px'}\` | Pills \`9999px\` for status tags.
 - **Button Standards:** Padding \`10px 20px\`, 1px solid border highlight, \`focus-visible:ring-2\` ring-offset-2. Never unstyled.
 - **Card Standards:** 1px perimeter border \`${mergedTheme.border}\`, surface token \`${mergedTheme.surface}\`.
-- **Transitions:** Micro-interactions with CSS \`transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1)\`.
+- **Transitions:** Micro-interactions with CSS \`transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, background-color 180ms ease\`.
 
 ---
 
@@ -379,7 +392,7 @@ export const VIETNAMESE_FONT_BLACKLIST = [
 
 export const VIETNAMESE_SAFE_FONTS = {
     sans: ['Be Vietnam Pro', 'Plus Jakarta Sans', 'Inter', 'Public Sans', 'Manrope', 'Lexend'],
-    display: ['Bricolage Grotesque', 'Syne', 'Space Grotesk', 'Outfit'],
+    display: ['Bricolage Grotesque', 'Plus Jakarta Sans', 'Be Vietnam Pro', 'Playfair Display', 'Newsreader'],
     serif: ['Playfair Display', 'Newsreader', 'Lora', 'Merriweather', 'Cormorant Garamond'],
     mono: ['JetBrains Mono', 'Geist Mono', 'IBM Plex Mono']
 };
