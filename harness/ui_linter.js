@@ -100,7 +100,7 @@ function scanMarkupTagAt(str, pos) {
     if (str[pos] !== '<') return null;
     if (str.startsWith('<>', pos)) return { end: pos + 2, isClose: false, rawTag: '', isSelfClose: false };
     if (str.startsWith('</>', pos)) return { end: pos + 3, isClose: true, rawTag: '', isSelfClose: false };
-    const head = str.slice(pos).match(/^<(\/?)([a-zA-Z][\w:-]*)(?=[\s/>])/);
+    const head = str.slice(pos).match(/^<(\/?)([a-zA-Z][\w:.-]*)(?=[\s/>])/);
     if (!head) return null;
     const isClose = head[1] === '/';
     const rawTag = head[2];
@@ -201,7 +201,7 @@ export function stripCommentsOnly(raw = '') {
                 const tag = scanMarkupTagAt(s, i);
                 if (tag) {
                     const lowerTag = tag.rawTag.toLowerCase();
-                    const isPascalJsx = tag.rawTag.length > 0 && /^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase();
+                    const isPascalJsx = tag.rawTag.length > 0 && (tag.rawTag.includes('.') || (/^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase()));
                     const key = isPascalJsx ? tag.rawTag : lowerTag;
                     const isVoidHtml = !isPascalJsx && tag.rawTag === lowerTag && HTML_VOID_TAGS.has(lowerTag);
                     if (tag.isClose) {
@@ -283,7 +283,7 @@ export function stripCommentsOnly(raw = '') {
             const tag = scanMarkupTagAt(s, i);
             if (tag && !tag.isClose) {
                 const lowerTag = tag.rawTag.toLowerCase();
-                const isPascalJsx = tag.rawTag.length > 0 && /^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase();
+                const isPascalJsx = tag.rawTag.length > 0 && (tag.rawTag.includes('.') || (/^[A-Z]/.test(tag.rawTag) && tag.rawTag !== tag.rawTag.toUpperCase()));
                 const key = isPascalJsx ? tag.rawTag : lowerTag;
                 const isVoidHtml = !isPascalJsx && tag.rawTag === lowerTag && HTML_VOID_TAGS.has(lowerTag);
                 if (!tag.isSelfClose && !isVoidHtml) {
