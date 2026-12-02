@@ -152,51 +152,69 @@ export function stripCommentsOnly(raw = '') {
                 const before = s.slice(lineStart, i);
                 const lineEnd = s.indexOf('\n', i + 2);
                 const after = lineEnd === -1 ? s.slice(i + 2) : s.slice(i + 2, lineEnd);
+                // Single-pass quote- & JSX-brace-aware HTML/JSX tag stack over `before`
                 const openStack = [];
-                const tagRe = /<(\/?)([a-zA-Z][\w:-]*)(?:\s+[^<>]*?)?(\/?)>/g;
-                let tm;
-                let lastTagEnd = 0;
-                while ((tm = tagRe.exec(before)) !== null) {
-                    lastTagEnd = tagRe.lastIndex;
-                    const isClose = tm[1] === '/';
-                    const rawTag = tm[2];
-                    const isPascalJsx = /^[A-Z]/.test(rawTag) && rawTag !== rawTag.toUpperCase();
-                    const key = isPascalJsx ? rawTag : rawTag.toLowerCase();
-                    const isSelfClose = tm[3] === '/';
-                    if (isClose) {
-                        let idx = -1;
-                        for (let sIdx = openStack.length - 1; sIdx >= 0; sIdx--) {
-                            const item = openStack[sIdx];
-                            if (item.key === key || (!item.caseSensitive && item.key === rawTag.toLowerCase())) {
-                                idx = sIdx;
-                                break;
-                            }
-                        }
-                        if (idx !== -1) openStack.splice(idx);
-                    } else if (!isSelfClose) {
-                        openStack.push({ key, caseSensitive: isPascalJsx });
-                    }
-                }
-                // Inside an unclosed JSX `{ ...` expression after the last tag, `//` is always a JS comment
-                // (quote-aware inside `{...}` so `{'{'}` never imbalances depth, while prose apostrophes outside `{...}` stay literal)
-                const textAfterLastTag = before.slice(lastTagEnd);
                 let jsxBraceDepth = 0;
                 let exprQuote = null;
-                for (let k = 0; k < textAfterLastTag.length; k++) {
-                    const c = textAfterLastTag[k];
+                for (let k = 0; k < before.length; k++) {
+                    const c = before[k];
                     if (exprQuote) {
                         if (c === '\\') { k++; continue; }
                         if (c === exprQuote) exprQuote = null;
                         continue;
                     }
-                    if (jsxBraceDepth > 0 && (c === "'" || c === '"' || c === '`')) {
+                    if (jsxBraceDepth > 0) {
+                        if (c === "'" || c === '"' || c === '`') { exprQuote = c; continue; }
+                        if (c === '{') { jsxBraceDepth++; continue; }
+                        if (c === '}') { jsxBraceDepth--; continue; }
+                        continue;
+                    }
+                    if (openStack.length === 0 && (c === "'" || c === '"' || c === '`')) {
                         exprQuote = c;
                         continue;
                     }
-                    if (c === '{') jsxBraceDepth++;
-                    else if (c === '}' && jsxBraceDepth > 0) jsxBraceDepth--;
+                    if (c === '{' && openStack.length > 0) {
+                        jsxBraceDepth = 1;
+                        continue;
+                    }
+                    if (c === '<') {
+                        const rest = before.slice(k);
+                        if (rest.startsWith('<>')) {
+                            openStack.push({ key: '', caseSensitive: false });
+                            k += 1;
+                            continue;
+                        }
+                        if (rest.startsWith('</>')) {
+                            for (let sIdx = openStack.length - 1; sIdx >= 0; sIdx--) {
+                                if (openStack[sIdx].key === '') { openStack.splice(sIdx); break; }
+                            }
+                            k += 2;
+                            continue;
+                        }
+                        const tm = rest.match(/^<(\/?)([a-zA-Z][\w:-]*)(?:\s+(?:"[^"]*"|'[^']*'|[^<>'"])*)?(\/?)>/);
+                        if (tm) {
+                            const isClose = tm[1] === '/';
+                            const rawTag = tm[2];
+                            const isPascalJsx = /^[A-Z]/.test(rawTag) && rawTag !== rawTag.toUpperCase();
+                            const key = isPascalJsx ? rawTag : rawTag.toLowerCase();
+                            const isSelfClose = tm[3] === '/';
+                            if (isClose) {
+                                for (let sIdx = openStack.length - 1; sIdx >= 0; sIdx--) {
+                                    const item = openStack[sIdx];
+                                    if (item.key === key || (!item.caseSensitive && item.key === rawTag.toLowerCase())) {
+                                        openStack.splice(sIdx);
+                                        break;
+                                    }
+                                }
+                            } else if (!isSelfClose) {
+                                openStack.push({ key, caseSensitive: isPascalJsx });
+                            }
+                            k += tm[0].length - 1;
+                        }
+                    }
                 }
                 const inHtmlTextNode = jsxBraceDepth === 0 && openStack.some(item => {
+                    if (item.key === '') return /<\s*\/\s*>/.test(after);
                     const escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     return new RegExp(`<\\/${escaped}\\s*>`, item.caseSensitive ? '' : 'i').test(after);
                 });
