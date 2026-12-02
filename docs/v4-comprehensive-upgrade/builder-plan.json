@@ -1,0 +1,115 @@
+{
+  "feature": "v4-comprehensive-upgrade",
+  "ba_audit_status": "PASS",
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Architecture & Plan Lock",
+      "agents": [
+        "planner",
+        "ags-advisor",
+        "advisor"
+      ],
+      "skills": [
+        "ags-plan",
+        "ags-advise",
+        "ags-fable-thinking",
+        "ags-vibe",
+        "ags-context-engineering"
+      ],
+      "tasks": [
+        "Lock scope from docs/v4-comprehensive-upgrade/srs/spec.md: 4 BR, 7 error codes",
+        "Confirm 1 screen(s), 8 endpoint(s), 1 user story file(s) before coding"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Frontend UX/UI",
+      "agents": [
+        "ui-ux-designer"
+      ],
+      "skills": [
+        "ags-frontend-design",
+        "ags-ui-ux-pro-max",
+        "ags-ui-styling",
+        "ags-frontend-development",
+        "ags-page-builder",
+        "ags-react-best-practices",
+        "ags-tanstack",
+        "ags-preview"
+      ],
+      "tasks": [
+        "Build screen main (docs/v4-comprehensive-upgrade/ascii-screen/main.md) with Loading/Empty/Error/Populated states"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Backend API & DB",
+      "agents": [
+        "fullstack-developer"
+      ],
+      "skills": [
+        "ags-backend-development",
+        "ags-databases",
+        "ags-mcp-builder",
+        "ags-devops",
+        "ags-deploy",
+        "ags-security"
+      ],
+      "tasks": [
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-001` `POST /api/v4/mcp/scan_multistack_ui` (MCP `scan_multistack_ui` / CLI `scan`) `vibe_scan.findings`, `vibe_waivers.entries` (`.vibe-design/waivers.json`) `FR-v4-comprehensive-upgrade-001` `E-v4-comprehensive-upgrade-001`, `E-v4-comprehensive-upgrade-002`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-002` `POST /api/v4/mcp/diagnose_and_triage_ui` (MCP `diagnose_and_triage_ui` / CLI `review`, `treat`, `follow-up`) `vibe_visits.scores`, `vibe_visits.triage` (`.vibe-design/visits/*.md`) `FR-v4-comprehensive-upgrade-002` `E-v4-comprehensive-upgrade-001`, `E-v4-comprehensive-upgrade-004`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-003` `GET /api/v4/mcp/get_style_system` (MCP `get_style_system` / CLI `style`) `vibe_styles.tokens`, `vibe_chart.brand_keep` (`.vibe-design/chart.md`) `FR-v4-comprehensive-upgrade-002` `E-v4-comprehensive-upgrade-003`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-004` `POST /api/v4/mcp/manage_project_chart` (MCP `manage_project_chart` / CLI `chart`) `vibe_chart.platforms`, `vibe_chart.accepted_waivers` (`.vibe-design/chart.md`) `FR-v4-comprehensive-upgrade-002` `E-v4-comprehensive-upgrade-001`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-005` `POST /api/v4/mcp/evaluate_pre_emit_critique` (MCP `evaluate_pre_emit_critique` / CLI `pre-emit`, `command`) `vibe_commands.playbooks`, `vibe_critique.axes` `FR-v4-comprehensive-upgrade-003` `E-v4-comprehensive-upgrade-005`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-006` `POST /api/v4/mcp/recommend_landing_archetype` (MCP `recommend_landing_archetype` / CLI `landing-archetype`) `vibe_landing.archetypes`, `vibe_site.routes` (`SITE.md`) `FR-v4-comprehensive-upgrade-004` `E-v4-comprehensive-upgrade-001`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-007` `GET /api/v4/mcp/get_antislop_reference` (MCP `get_antislop_reference` / CLI `anti-slop-ref`, `landing-ref`) `vibe_references.catalog` (`references/anti-slop/*`, `references/landing/*`) `FR-v4-comprehensive-upgrade-002`, `FR-v4-comprehensive-upgrade-004` `E-v4-comprehensive-upgrade-001`",
+        "Implement endpoint: `AMP-v4-comprehensive-upgrade-008` `POST /api/v4/cli/verify-interactive` (CLI `verify-interactive`, `npm run lint-refs`) `vibe_verify.alignment_lens`, `vibe_verify.overflow_lift` `FR-v4-comprehensive-upgrade-005`, `FR-v4-comprehensive-upgrade-006` `E-v4-comprehensive-upgrade-006`, `E-v4-comprehensive-upgrade-007`",
+        "Enforce business rules: BR-v4-comprehensive-upgrade-001, BR-v4-comprehensive-upgrade-002, BR-v4-comprehensive-upgrade-003, BR-v4-comprehensive-upgrade-004",
+        "Return error codes: E-v4-comprehensive-upgrade-001, E-v4-comprehensive-upgrade-002, E-v4-comprehensive-upgrade-003, E-v4-comprehensive-upgrade-004, E-v4-comprehensive-upgrade-005, E-v4-comprehensive-upgrade-006, E-v4-comprehensive-upgrade-007"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "BDD Verification & Review",
+      "agents": [
+        "tester",
+        "code-reviewer",
+        "code-simplifier"
+      ],
+      "skills": [
+        "ags-test",
+        "ags-web-testing",
+        "ags-agent-browser",
+        "ags-code-review",
+        "ags-review-pr",
+        "ags-skill-creator",
+        "ags-ship"
+      ],
+      "tasks": [
+        "Automate docs/v4-comprehensive-upgrade/userstories/us-001.md: 5 Given/When/Then scenario(s) via E2E",
+        "Review diff against srs/spec.md, api-map.md and the prototype before merge"
+      ]
+    }
+  ],
+  "generated_from": [
+    "docs/v4-comprehensive-upgrade/GOAL.md",
+    "docs/v4-comprehensive-upgrade/api/api-map.md",
+    "docs/v4-comprehensive-upgrade/ascii-screen/_index.md",
+    "docs/v4-comprehensive-upgrade/ascii-screen/main.md",
+    "docs/v4-comprehensive-upgrade/html-design/prototype.html",
+    "docs/v4-comprehensive-upgrade/srs/spec.md",
+    "docs/v4-comprehensive-upgrade/srs/user-flow.md",
+    "docs/v4-comprehensive-upgrade/userstories/us-001.md"
+  ],
+  "sha256": {
+    "docs/v4-comprehensive-upgrade/GOAL.md": "sha256:bdef4f5587421617bae839894d81d218f61397a1d500e563f53c81f89d8c23bd",
+    "docs/v4-comprehensive-upgrade/ascii-screen/_index.md": "sha256:d14eef386ca404ae306c8d84e23511504e0ab6c8466ca53db43ab388c949f732",
+    "docs/v4-comprehensive-upgrade/ascii-screen/main.md": "sha256:1710f8671411606dea20a5fa767c39121402f0d176ba1faf636b78d8e567ec74",
+    "docs/v4-comprehensive-upgrade/userstories/us-001.md": "sha256:5a639ae8467df0b4224aa0c1b28e6a12693c02cac6068141b911f5ec2aea3f1e",
+    "docs/v4-comprehensive-upgrade/srs/spec.md": "sha256:1b908cfb6c3c2db09fc0d7dff0908f13ccae93ee4556babeb7b363b7271d917d",
+    "docs/v4-comprehensive-upgrade/srs/user-flow.md": "sha256:391172c9c9fb1ce0126f83f8a5c70ed8a6d8e288eaeca881160ab2aef2f1f6f0",
+    "docs/v4-comprehensive-upgrade/html-design/prototype.html": "sha256:7cc7af6a34acbce9357c0e8b2a35f475a847afa9b1fb41b05f4773f86f06d0c0",
+    "docs/v4-comprehensive-upgrade/api/api-map.md": "sha256:508919e6f673a503b88976711a8211828ab541bb546ced54b198512f9d48d2a4"
+  }
+}
