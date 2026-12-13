@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-finance-clean",
+  "loai": "mobile-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "116351aaa72ae7427349c364d760214e7e969d81d88ae2619d6b9d5857fb68b7",
+  "sha256_moi": "e91fdc4fb19677a8e6c901de9106afc12e8c84c291c767a6b23593144ffd5d9e",
+  "ngay": "2026-12-05"
+}

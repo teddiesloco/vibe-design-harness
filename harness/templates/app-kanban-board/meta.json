@@ -1,0 +1,19 @@
+{
+  "slug": "app-kanban-board",
+  "loai": "web-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "f77c89347b35ba401d768c2ff61bc5bbfc0fcab805cd771be0e2e90321384d22",
+  "sha256_moi": "de3e9178f88f8a59da563ca46fcc10a525f8ba6467ec581ba269eca45474840f",
+  "ngay": "2026-12-05"
+}

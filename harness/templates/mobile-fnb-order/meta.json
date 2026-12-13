@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-fnb-order",
+  "loai": "mobile-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "176fa15fbddd13e6cb085f57649e930f580359709c5ee1a73eed426d077a9119",
+  "sha256_moi": "f5927efdc928255adf42fea473e285a4d33796b2d92e64a4409bbfa5a6409ab9",
+  "ngay": "2026-12-05"
+}

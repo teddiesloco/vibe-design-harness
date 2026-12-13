@@ -1,0 +1,19 @@
+{
+  "slug": "pricing-tiers-clean",
+  "loai": "pricing",
+  "stack": "html-css",
+  "diem": {
+    "tong": 22,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 4,
+    "typography_scale": 3,
+    "khoang_cach": 4,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 2
+  },
+  "nguon_goc": "intake-03",
+  "sha256_goc": "e71c1bda2f302c475e9a5581f735f931f0b880b0cb1751030ea91e80aaedf526",
+  "sha256_moi": "e71c1bda2f302c475e9a5581f735f931f0b880b0cb1751030ea91e80aaedf526",
+  "ngay": "2026-12-05"
+}

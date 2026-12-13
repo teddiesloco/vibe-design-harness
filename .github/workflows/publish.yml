@@ -1,0 +1,87 @@
+name: Publish to NPM & Auto Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'package.json'
+      - 'index.js'
+      - 'bin/**'
+      - 'harness/**'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        node-version: [20.x, 22.x]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Full Test Suite
+        run: npm test && node --test tests/templates.test.js && npm run lint-refs
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Package Contents
+        run: |
+          node -e '
+            const { execFileSync } = require("node:child_process");
+            const pack = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json"], { encoding: "utf8" }))[0];
+            const paths = pack.files.map((f) => f.path);
+            const banned = paths.filter((p) => /^(?:teardown|tests|\.github|docs)\//.test(p));
+            if (banned.length > 0) {
+              console.error("Forbidden files in npm package:", banned);
+              process.exit(1);
+            }
+            console.log(`Verified npm package contents: ${paths.length} files (${pack.size} bytes).`);
+          '
+
+      - name: Publish to NPM
+        run: |
+          set -euo pipefail
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          set +e
+          VIEW_OUT=$(npm view "vibe-design-harness@${CURRENT_VERSION}" version 2>&1)
+          VIEW_RC=$?
+          set -e
+          if [ "$VIEW_RC" -eq 0 ] && [ "$(printf '%s' "$VIEW_OUT" | tr -d '[:space:]')" = "$CURRENT_VERSION" ]; then
+            echo "Version $CURRENT_VERSION already published on NPM — skipping publish step safely."
+          elif [ "$VIEW_RC" -eq 0 ] && [ -z "$(printf '%s' "$VIEW_OUT" | tr -d '[:space:]')" ]; then
+            npm publish --access public
+          elif printf '%s' "$VIEW_OUT" | grep -q 'E404'; then
+            npm publish --access public
+          else
+            echo "Failed to query NPM registry for vibe-design-harness@${CURRENT_VERSION}: $VIEW_OUT" >&2
+            exit 1
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

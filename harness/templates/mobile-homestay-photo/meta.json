@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-homestay-photo",
+  "loai": "mobile-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "6e598eb6ee1c14d8d06101f0d759944c731e48e8c427cb8e150f644a0813ca1a",
+  "sha256_moi": "33beacefe0904ec15dc13ff9dcad17de2d0a6ebdd5794a53ad0f52e27796de10",
+  "ngay": "2026-12-05"
+}

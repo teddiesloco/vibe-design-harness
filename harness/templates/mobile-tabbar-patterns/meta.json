@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-tabbar-patterns",
+  "loai": "mobile-component",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "f2e7a0f99e4ecaecfdb8b773a74a7057f8ee18c09860de62c5648b1f32324749",
+  "sha256_moi": "5f88f61de6df920015f49f9479cd6424e7a146cf760130855b81de50026f0957",
+  "ngay": "2026-12-05"
+}

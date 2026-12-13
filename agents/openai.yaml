@@ -1,0 +1,45 @@
+name: vibe-design-harness
+version: "4.5.0"
+license: MIT
+author: AgentSea / teddiesloco
+repository: https://github.com/teddiesloco/vibe-design-harness
+
+interface:
+  display_name: "VibeDesign-Harness v4.5 (Unslop-VN + ShipCheck AEO)"
+  short_description: "Multi-stack UI/UX anti-slop linter, Vietnamese AI copy guard, 12 VN DESIGN.md presets, ShipCheck AEO/security scorer, design ledger, and Before/After story exporter."
+  default_prompt: "Audit this web or mobile UI with vibe-design-harness: run shipcheck, check Vietnamese copy for AI slop, enforce the 5-Line Direction Gate before heavy treatment, and record the audit in the local design ledger."
+
+runtime:
+  entrypoint: bin/cli.js
+  mcp_server: bin/mcp-server.js
+  skill_manifest: SKILL.md
+
+capabilities:
+  - multistack_ui_lint
+  - vietnamese_copy_guard
+  - three_red_zones_safety
+  - vietnam_design_md_presets
+  - shipcheck_aeo_security
+  - design_ledger_tracking
+  - url_snapshot_capture
+  - before_after_story_export
+  - five_line_direction_gate
+
+tools:
+  cli:
+    - scan
+    - review
+    - treat
+    - check-copy-vn
+    - vn-presets
+    - shipcheck
+    - ledger
+    - url-snapshot
+    - story-export
+  mcp:
+    - scan_multistack_ui
+    - diagnose_and_triage_ui
+    - shipcheck
+    - check_copy_vn
+    - list_vn_presets
+    - design_ledger

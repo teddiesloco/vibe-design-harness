@@ -1,0 +1,19 @@
+{
+  "slug": "landing-telemetry-clean",
+  "loai": "landing",
+  "stack": "html-css",
+  "diem": {
+    "tong": 24,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 4,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 2
+  },
+  "nguon_goc": "intake-03",
+  "sha256_goc": "89fed8b10a2961970a53b896eba27f052011d947b9eb131590491d8c01dc50c7",
+  "sha256_moi": "b651db3e2efd3893a8aa3546c139aa16f80ec5d012f39bcde7041d87a57c3f95",
+  "ngay": "2026-12-05"
+}

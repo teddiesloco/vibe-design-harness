@@ -1,0 +1,19 @@
+{
+  "slug": "landing-saas-workflow",
+  "loai": "landing",
+  "stack": "html-css-js",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-02",
+  "sha256_goc": "48ac41ca0235a29b613a736e989864e845497d348fc2183156e0790785adac6a",
+  "sha256_moi": "d703ae08a1ba0157d8576f30b4367f8df5d0684ca580adc7e66155754cdd985c",
+  "ngay": "2026-12-05"
+}

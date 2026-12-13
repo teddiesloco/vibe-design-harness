@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-playful-learning",
+  "loai": "mobile-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "4db1be77bface19cff26fb4d832bc627c18dbf5f83730a2d89c09391e387ad22",
+  "sha256_moi": "d30eca81cfa57a7cf67b9926c7d97d6aeac6ffa0510ffaf5fa203060fa93bde8",
+  "ngay": "2026-12-05"
+}

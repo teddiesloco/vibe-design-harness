@@ -1,0 +1,19 @@
+{
+  "slug": "app-settings-clean",
+  "loai": "web-app",
+  "stack": "html-css",
+  "diem": {
+    "tong": 24,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 4,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 2
+  },
+  "nguon_goc": "intake-03",
+  "sha256_goc": "7da20e7a06751fa79f94eb96ef745328d99d65fc6615f448572c28aeb8d026e3",
+  "sha256_moi": "7da20e7a06751fa79f94eb96ef745328d99d65fc6615f448572c28aeb8d026e3",
+  "ngay": "2026-12-05"
+}

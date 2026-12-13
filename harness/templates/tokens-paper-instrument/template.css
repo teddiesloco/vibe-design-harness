@@ -1,0 +1,210 @@
+/*
+ * Paper-and-instrument OKLCH design tokens
+ *
+ * Three families of surface:
+ *   paper       neutral page ground and flat cards
+ *   gray        chips, inactive fills, recessed wells
+ *   instrument  dark control surfaces where gold and patina carry signal
+ */
+
+:root {
+	color-scheme: light;
+
+	/* ============================================================
+	   Accent anchors. Warm gold marks indicators and hairlines. Verdigris
+	   patina carries state, links, and selection wherever color has to
+	   be read as text, because gold cannot pass contrast on paper.
+	   ============================================================ */
+
+	/* Warm gold accent. Fills on instruments, the mark, hairlines, and the label
+	   of the active key on a dark instrument. Never text on paper. */
+	--vdh-gold:        oklch(84% 0.19 80.46);  /* mark, indicators, gold fills on instruments */
+	--vdh-gold-vivid:  oklch(87% 0.20 85);     /* lit hover on a gold fill */
+	--vdh-gold-pale:   oklch(86% 0.07 84);     /* pale tint; rarely needed on paper */
+	--vdh-gold-rich:   oklch(77% 0.13 82);     /* hairline gold on paper, active rule */
+	--vdh-gold-deep:   oklch(61% 0.085 78);    /* gold border against paper */
+	--vdh-on-gold:        oklch(14% 0.018 95);    /* foreground on a gold fill */
+	--vdh-gold-line:      var(--vdh-gold-rich); /* the one-pixel gold rule */
+
+	/* Verdigris patina. State, links, selection. */
+	--vdh-patina:         oklch(70% 0.12 188);    /* indicator on instruments, focus */
+	--vdh-patina-pale:    oklch(82% 0.07 188);    /* soft fill behind a selected row */
+	--vdh-patina-deep:    oklch(45% 0.10 190);    /* text-safe patina, including selected gray surfaces */
+	--vdh-patina-ink:     oklch(41% 0.11 190);    /* hover on patina text */
+
+	/* Semantic foregrounds. Labels, eyebrows and category names are muted
+	   ink; color is not how this system labels things. Patina is reserved for
+	   state: selected, live, passed. */
+	--vdh-gold-ink:       var(--vdh-text-muted);
+	--vdh-accent-ink:     var(--vdh-text-muted);
+	--vdh-state-ink:      var(--vdh-patina-deep);
+	--vdh-focus-ring:     var(--vdh-patina-deep); /* paper; dark controls override locally */
+	--vdh-gold-ink-alias:    var(--vdh-text-muted);   /* legacy alias, same rule */
+
+	/* Links on paper are ink with a quiet underline; the underline turns
+	   gold on hover, which is the brand as a line. */
+	--vdh-link-on-paper:            var(--vdh-ink);
+	--vdh-link-on-paper-hover:      var(--vdh-ink);
+	--vdh-link-on-paper-line:       oklch(13% 0 0 / 0.28);
+	--vdh-link-on-paper-line-hover: var(--vdh-gold);
+	--vdh-nav-active:               var(--vdh-ink);
+
+	/* Warning. Failures and warnings only. */
+	--vdh-vermilion:      oklch(52% 0.16 35);
+
+	/* ============================================================
+	   Paper. The page ground is a hair below white so a raised card can
+	   read as raised. Neutral, no warm cast: gold on cream is gold on gold.
+	   ============================================================ */
+	--vdh-paper:          oklch(97.8% 0 0);   /* page ground */
+	--vdh-paper-raised:   oklch(99.5% 0 0);   /* cards, panels, inputs */
+	--vdh-paper-deep:     oklch(95% 0 0);     /* sunk wells, code blocks, footer */
+	--vdh-gray:           oklch(92% 0 0);     /* chips, inactive fills */
+	--vdh-gray-2:         oklch(88% 0 0);     /* one step down from gray */
+
+	/* ============================================================
+	   Instrument. Dark control surfaces on the paper, like a device on a
+	   desk. The only place the system goes dark, and the only place gold is
+	   read as a signal rather than a mark.
+	   ============================================================ */
+	--vdh-instrument:        oklch(24% 0 0);          /* face */
+	--vdh-instrument-deep:   oklch(17% 0 0);          /* track, well */
+	--vdh-instrument-raised: oklch(31% 0 0);          /* key cap, thumb */
+	--vdh-instrument-text:   oklch(93% 0 0);
+	--vdh-instrument-muted:  oklch(68% 0 0);
+	--vdh-instrument-rule:   oklch(100% 0 0 / 0.12);
+	--vdh-instrument-edge:   oklch(100% 0 0 / 0.3);
+
+	/* ============================================================
+	   Ink. Neutral. Body copy is --vdh-text; headlines and <strong> are
+	   --vdh-ink. Muted is for labels and captions, faint for meta.
+	   ============================================================ */
+	--vdh-ink:            oklch(13% 0 0);   /* headlines, <strong>, active nav */
+	--vdh-text:           oklch(22% 0 0);   /* body */
+	--vdh-text-muted:     oklch(46% 0 0);   /* captions, meta, eyebrows */
+	--vdh-text-faint:     oklch(51% 0 0);   /* subdued meta, readable on paper and gray */
+	--vdh-text-mute-deep: oklch(66% 0 0);   /* disabled */
+
+	/* ============================================================
+	   Rules. A divider is faint. The boundary of a control is not:
+	   WCAG 1.4.11 asks 3:1 of anything that tells you where a control is.
+	   Use --vdh-rule to divide, --vdh-edge to bound something you can operate.
+	   ============================================================ */
+	--vdh-rule:           oklch(13% 0 0 / 0.08);
+	--vdh-edge:           oklch(13% 0 0 / 0.45);
+
+	/* ============================================================
+	   Control scales. Three radii, three heights, two lifts.
+	   ============================================================ */
+	--vdh-radius-sm:      3px;
+	--vdh-radius-md:      8px;
+	--vdh-radius-pill:    999px;
+
+	--vdh-control-sm:     26px;
+	--vdh-control-md:     32px;
+	--vdh-control-lg:     44px;
+
+	/* Section cadence. Every top-level section on a page takes this vertical
+	   padding, so the seams between sections are one rhythm. */
+	--vdh-section-pad:    clamp(72px, 8vw, 120px);
+
+	/* Layered, so they read as one soft light from above rather than a
+	   single blurred rectangle: a contact edge, a short throw, a long one. */
+	--vdh-lift-1:         0 1px 1px oklch(13% 0 0 / 0.05), 0 2px 3px oklch(13% 0 0 / 0.04), 0 6px 12px oklch(13% 0 0 / 0.05);
+	--vdh-lift-2:         0 1px 1px oklch(13% 0 0 / 0.04), 0 3px 5px oklch(13% 0 0 / 0.05), 0 12px 20px oklch(13% 0 0 / 0.06), 0 32px 48px oklch(13% 0 0 / 0.07);
+
+	/* Instrument depth. A raised key sits a pixel off its dark strip, and the
+	   lit indicator throws a short gold glow. These are the only shadows that
+	   read against a dark surface. */
+	--vdh-key-lift:       0 1px 2px oklch(0% 0 0 / 0.4);
+
+	/* Light hardware. A paper key is a raised cap: a white highlight along
+	   its top edge, a hard 1px shadow under it, a soft one behind. The track
+	   it sits in is recessed. Gold is the lit indicator. */
+	--vdh-cap-lift:       inset 0 1px 0 oklch(100% 0 0 / 0.9), 0 1px 0 oklch(13% 0 0 / 0.14), 0 2px 3px oklch(13% 0 0 / 0.08);
+	--vdh-cap-press:      inset 0 1px 2px oklch(13% 0 0 / 0.14);
+	--vdh-track-recess:   inset 0 1px 3px oklch(13% 0 0 / 0.16), inset 0 -1px 0 oklch(100% 0 0 / 0.7);
+	--vdh-led:            0 0 0 1px oklch(13% 0 0 / 0.12), 0 0 4px oklch(84% 0.19 80 / 0.6);
+	--vdh-indicator-glow: 0 0 0 1px oklch(0% 0 0 / 0.3), 0 0 4px oklch(84% 0.19 80 / 0.65);
+
+	/* ============================================================
+	   Code. Inline code is a gray chip. Blocks and CLI commands are a sunk
+	   paper well with a hairline. A command that is itself a link reads as
+	   a link.
+	   ============================================================ */
+	--vdh-code-fg:         var(--vdh-ink);
+	--vdh-code-bg:         var(--vdh-gray);
+	--vdh-code-radius:     3px;
+	--vdh-code-pad:        0.2em 0.45em;
+	--vdh-code-block-fg:   var(--vdh-text);
+	--vdh-code-block-bg:   var(--vdh-paper-deep);
+	--vdh-code-block-border: var(--vdh-rule);
+	--vdh-code-block-radius: 3px;
+	--vdh-code-cmd:        var(--vdh-link-on-paper);
+
+	/* ============================================================
+	   Typography. One family for everything that is read: Albert Sans, a
+	   quiet geometric humanist, at normal weights. The wordmark keeps
+	   Alumni Sans because it is part of the logo lockup, and that is the
+	   only place it appears.
+	   ============================================================ */
+	--vdh-font:          "Albert Sans", "Avenir Next", "Helvetica Neue", Arial, system-ui, sans-serif;
+	--vdh-font-display:  var(--vdh-font-wordmark);  /* Alumni Sans: display voice, at a weight that holds on paper */
+	--vdh-font-wordmark: "Alumni Sans", "Albert Sans", Arial, sans-serif;
+	--vdh-mono:          "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+	/* Display: page h1. */
+	--vdh-type-display-size:   clamp(3.2rem, 6.2vw, 5.6rem);
+	--vdh-type-display-weight: 200;
+	--vdh-type-display-line:   1.0;
+	--vdh-type-display-track:  0;
+
+	/* Headline: section h2. */
+	--vdh-type-headline-size:   clamp(2.4rem, 3.6vw, 3.4rem);
+	--vdh-type-headline-weight: 300;
+	--vdh-type-headline-line:   1.04;
+	--vdh-type-headline-track:  0;
+
+	/* Title: card and panel headings (h3). */
+	--vdh-type-title-size:   1.0625rem;
+	--vdh-type-title-weight: 600;
+	--vdh-type-title-line:   1.35;
+
+	/* Body. */
+	--vdh-type-body-size: 1rem;
+	--vdh-type-body-line: 1.65;
+
+	/* Eyebrow: small mono labels above titles. */
+	--vdh-type-eyebrow-size:  0.6875rem;
+	--vdh-type-eyebrow-track: 0.14em;
+
+	/* Wordmark: condensed display header mark. */
+	--vdh-type-wordmark-size:  1.25rem;
+	--vdh-type-wordmark-track: 0.18em;
+
+	/* Mono: code, terminal, audit lines. */
+	--vdh-type-mono-size:  0.6875rem;
+	--vdh-type-mono-track: 0.12em;
+
+	/* Dense UI ramp. Micro is the floor for anything functional. */
+	--vdh-type-micro-size: 0.6875rem;  /* 11px */
+	--vdh-type-label-size: 0.75rem;    /* 12px */
+	--vdh-type-ui-size:    0.8125rem;  /* 13px */
+	--vdh-type-ui-lead:    0.9375rem;  /* 15px */
+
+	/* Reading ramp between body and headline. Small is secondary body copy
+	   and captions that are read, not scanned; lead and subhead are the
+	   intro paragraph and the card-level heading; title-lg is a bento tile
+	   or panel heading that is larger than a card title but not a section. */
+	--vdh-type-small-size:    0.875rem;   /* 14px */
+	--vdh-type-lead-size:     1.125rem;   /* 18px */
+	--vdh-type-subhead-size:  1.25rem;    /* 20px */
+	--vdh-type-title-lg-size: 1.5rem;     /* 24px */
+
+	/* ============================================================
+	   Motion. Quick is a state change, settle is something arriving.
+	   ============================================================ */
+	--vdh-ease:   cubic-bezier(0.2, 0.8, 0.2, 1);
+	--vdh-quick:  120ms;
+	--vdh-settle: 200ms;
+}

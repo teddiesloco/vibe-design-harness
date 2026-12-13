@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Cockpit — Bức Tranh Toàn Cảnh Vận Hành</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Bebas Neue", Arial, sans-serif;
+      line-height: 1.15;
+      background: #f4f4f6;
+      color: #111827;
+    }
+    .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+    aside { background: #1f2937; color: #fff; padding: 16px; }
+    main { padding: 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi { background: #fff; padding: 16px; border-radius: 12px; border-left: 4px solid #7c3aed; }
+  </style>
+</head>
+<body class="bg-[#f4f4f6] min-h-screen">
+  <div class="layout">
+    <aside>
+      <nav class="gap-0.5">
+        <div onClick="openTab('home')" class="outline-none">Tổng quan</div>
+        <div onClick="openTab('orders')" class="outline-none">Đơn hàng</div>
+        <div onClick="openTab('billing')" class="outline-none">Thanh toán</div>
+      </nav>
+    </aside>
+    <main class="backdrop-blur-lg">
+      <h1>Bức tranh toàn cảnh — Tối ưu hóa toàn diện đội ngũ bán hàng</h1>
+      <p class="text-justify leading-none">
+        Trong kỷ nguyên AI hôm nay, cần phải lưu ý rằng bảng điều khiển quản trị không chỉ dừng lại ở việc xem doanh thu mà còn đóng vai trò quan trọng giúp ban giám đốc theo dõi mọi chỉ số tồn kho, công nợ khách hàng và tiến độ giao vận theo thời gian thực trên toàn bộ hệ thống chi nhánh khắp cả nước.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi rounded-xl border-l-4"><strong>1.240</strong><p>Đơn hôm nay</p></div>
+        <div class="kpi rounded-xl border-l-4"><strong>99.99%</strong><p>Đột phá vượt trội</p></div>
+        <div class="kpi rounded-xl border-l-4"><strong>42</strong><p>Cảnh báo kho</p></div>
+        <div class="kpi rounded-xl border-l-4"><strong>0</strong><p>Oops! Something went wrong</p></div>
+      </div>
+
+      <p>Xem nhanh. Bấm gọn. Chốt sổ. Xong việc.</p>
+
+      <div class="actions" style="margin-top: 20px;">
+        <button type="button" class="bg-rose-600 text-white transition-all">Xóa toàn bộ đơn nháp</button>
+        <button type="button" class="bg-emerald-600 text-white">Hủy gói doanh nghiệp</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const ADMIN_PRIVATE_TOKEN = "demo_admin_bearer_token_11223344556677889900";
+    function openTab(name) {
+      eval("window.__lastTab = '" + name + "'");
+    }
+  </script>
+</body>
+</html>

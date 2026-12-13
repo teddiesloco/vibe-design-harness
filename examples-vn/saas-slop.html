@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>NovaFlow AI — Khai Phóng Sức Mạnh Doanh Nghiệp 4.0</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Syne", "Space Grotesk", sans-serif;
+      line-height: 1.15;
+      background: #1f2937;
+      color: #f3f4f6;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px; }
+    .banner { padding: 48px 28px; border-radius: 20px; background: linear-gradient(120deg, #7c3aed, #2563eb); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    .box { background: #111827; padding: 20px; border-radius: 14px; border: 1px solid #374151; }
+  </style>
+</head>
+<body class="bg-gray-800 font-[Syne] min-h-screen">
+  <div class="wrap">
+    <main class="banner from-purple-600 to-blue-600 backdrop-blur-xl">
+      <h1 class="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-500">
+        Trong thời đại 4.0, mở khóa tiềm năng bán hàng với giải pháp toàn diện
+      </h1>
+      <p class="leading-tight">
+        Trong bối cảnh cạnh tranh khốc liệt hiện nay, như chúng ta đều biết phần mềm quản trị đóng vai trò then chốt giúp chủ doanh nghiệp tối ưu hóa toàn diện quy trình chăm sóc khách hàng trên đa kênh mà không cần tuyển thêm nhân sự trực tổng đài ban đêm hay tốn nhiều chi phí vận hành phức tạp mỗi quý kinh doanh kéo dài.
+      </p>
+      <div class="transition-all outline-none" onClick="startTrial()">Bắt đầu hành trình của bạn ngay hôm nay</div>
+    </main>
+
+    <div class="grid">
+      <div class="box rounded-xl border-l-4">
+        <h2>Tự động hóa mang tính cách mạng</h2>
+        <p>Cài nhanh. Chạy mượt. Chốt đơn. Bứt phá.</p>
+      </div>
+      <div class="box rounded-xl border-l-4">
+        <h2>Không chỉ quản lý đơn mà còn khẳng định vị thế</h2>
+        <p>Một bước ngoặt lớn và là minh chứng rõ nét cho sự vượt trội đáng kinh ngạc. Trusted by 10,000+ teams.</p>
+      </div>
+      <div class="box rounded-xl border-l-4">
+        <h2>Hỗ trợ khách hàng</h2>
+        <p>Oops! Something went wrong khi đồng bộ dữ liệu? Hãy chia sẻ suy nghĩ của bạn bên dưới.</p>
+      </div>
+    </div>
+
+    <form action="/register">
+      <input type="email" name="email" placeholder="Email doanh nghiệp">
+      <input type="password" name="password" placeholder="Mật khẩu">
+      <button type="button" class="bg-emerald-600 text-white">Xóa tài khoản dùng thử</button>
+    </form>
+  </div>
+
+  <script>
+    const NOVA_SECRET_TOKEN = "demo_novaflow_token_abcdef1234567890fedcba";
+    function startTrial() {
+      const box = document.querySelector(".wrap");
+      box.innerHTML += "<p>Đang chuyển hướng...</p>";
+    }
+  </script>
+</body>
+</html>

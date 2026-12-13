@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "SKILL.md"
+  ],
+  "mcp": {
+    "vibe-design-harness": {
+      "type": "local",
+      "command": [
+        "node",
+        "./bin/mcp-server.js"
+      ],
+      "enabled": true
+    }
+  }
+}

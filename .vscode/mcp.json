@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "vibe-design-harness": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/bin/mcp-server.js"
+      ]
+    }
+  }
+}

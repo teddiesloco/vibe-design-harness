@@ -1,0 +1,19 @@
+{
+  "slug": "landing-atmospheric-dark",
+  "loai": "landing",
+  "stack": "html-css-js",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 5
+  },
+  "nguon_goc": "intake-02",
+  "sha256_goc": "10a6bc8f44a8ad3e3874dddaf2444888d95efb4b3e72c6d403cd258259202f8d",
+  "sha256_moi": "0f310f11c6f579569533b7862f371882fc9da4ccb225910427cf4268751ce490",
+  "ngay": "2026-12-05"
+}

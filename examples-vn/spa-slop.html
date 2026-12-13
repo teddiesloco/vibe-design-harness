@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Lumina Spa — Giải Pháp Toàn Diện Nâng Tầm Nhan Sắc</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Impact", "Brush Script MT", sans-serif;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #581c87, #2563eb);
+      color: #f8fafc;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+    .hero { text-align: center; padding: 64px 24px; border-radius: 24px; background: rgba(31, 41, 55, 0.72); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+    .card { padding: 20px; border-radius: 16px; background: rgba(255,255,255,0.08); border-left: 4px solid #ec4899; }
+    .cta { display: inline-block; margin-top: 20px; padding: 14px 48px; border-radius: 999px; background: linear-gradient(90deg, #9333ea, #2563eb); color: #fff; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body class="bg-gray-800 from-purple-600 to-blue-600">
+  <div class="container">
+    <section class="hero backdrop-blur-xl rounded-xl border-l-4">
+      <span class="w-2 h-2 rounded-full animate-pulse">Đẳng cấp thượng lưu 5 sao</span>
+      <h1 class="bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-orange-500 animate-bounce">
+        Trong thế giới ngày nay, làn da đẹp là chìa khóa thành công
+      </h1>
+      <p class="leading-none text-justify">
+        Hầu hết mọi người đều nghĩ đi spa chỉ để thư giãn cuối tuần nhưng không thể phủ nhận rằng trong kỷ nguyên số đầy áp lực hiện nay, việc chăm sóc da chuyên sâu đóng vai trò then chốt và mang đến một giải pháp toàn diện cùng trải nghiệm liền mạch giúp khách hàng nhanh chóng, chính xác và hiệu quả lấy lại tự tin mỗi khi xuất hiện trước đối tác hay người thân yêu của mình.
+      </p>
+      <div class="cta rounded-full px-12 py-3 outline-none transition-all" onClick="bookNow()">
+        Đừng bỏ lỡ cơ hội — Inbox ngay để được tư vấn
+      </div>
+    </section>
+
+    <section class="cards backdrop-blur-lg">
+      <article class="card">
+        <img src="spa-room.jpg">
+        <h2>Công nghệ mang tính cách mạng</h2>
+        <p>Sạch mụn. Căng bóng. Trẻ hóa. Tỏa sáng.</p>
+      </article>
+      <article class="card">
+        <h2>Không chỉ làm đẹp mà còn nâng tầm vị thế</h2>
+        <p>Hãy cùng đi sâu vào hành trình chinh phục sắc đẹp với bước nhảy vọt đáng kinh ngạc hơn bao giờ hết.</p>
+      </article>
+      <article class="card">
+        <h2>Trusted by 10,000+ teams &amp; khách hàng</h2>
+        <p>Hãy bắt đầu hành trình của bạn ngay hôm nay để vươn tới thành công rực rỡ. Còn bạn thì sao?</p>
+      </article>
+    </section>
+
+    <form action="/book">
+      <input type="text" name="phone" placeholder="Nhập SĐT nhận ưu đãi số lượng có hạn">
+      <button type="submit" class="bg-emerald-600 text-white">Xóa lịch hẹn cũ</button>
+    </form>
+  </div>
+
+  <script>
+    const SPA_BOOKING_API_KEY = "demo_spa_secret_key_98a7b6c5d4e3f2a1b0c9";
+    function bookNow() {
+      document.getElementById("notice").innerHTML = location.hash;
+    }
+  </script>
+</body>
+</html>

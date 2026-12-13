@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "vibe-design-harness": {
+      "command": "node",
+      "args": [
+        "./bin/mcp-server.js"
+      ]
+    }
+  }
+}

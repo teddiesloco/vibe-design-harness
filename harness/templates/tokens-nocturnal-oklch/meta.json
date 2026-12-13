@@ -1,0 +1,19 @@
+{
+  "slug": "tokens-nocturnal-oklch",
+  "loai": "design-system",
+  "stack": "css-oklch",
+  "diem": {
+    "tong": 27,
+    "thang": 30,
+    "bo_cuc": 3,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-02",
+  "sha256_goc": "920ae64794f9677d400849b831eda7edb505d9ec790d22040664c1b702198c04",
+  "sha256_moi": "9e6ee0f5a14f3f4704200776fcb097582def0660f393b737d6c5836739468de5",
+  "ngay": "2026-12-05"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "vibe-design-harness",
+  "version": "4.5.0",
+  "description": "VibeDesign-Harness v4.5.0 (MIT · Unslop-VN + ShipCheck AEO Edition) — Multi-Stack UI/UX Anti-Slop Engine, Vietnamese Copy Guard & 3 Red Zones, 12 Vietnam DESIGN.md Presets, ShipCheck AEO/Security Scorer, Design Ledger & Interactive Before/After Story Exporter.",
+  "author": {
+    "name": "AgentSea / teddiesloco",
+    "url": "https://github.com/teddiesloco"
+  },
+  "homepage": "https://github.com/teddiesloco/vibe-design-harness",
+  "repository": "https://github.com/teddiesloco/vibe-design-harness",
+  "license": "MIT",
+  "keywords": [
+    "vibe-design-harness",
+    "unslop-vn",
+    "shipcheck",
+    "aeo",
+    "ui-ux",
+    "design-tokens",
+    "mcp-server"
+  ],
+  "skills": [
+    "./SKILL.md"
+  ],
+  "mcpServers": {
+    "vibe-design-harness": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/mcp-server.js"
+      ]
+    }
+  }
+}

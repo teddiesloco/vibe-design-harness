@@ -1,0 +1,21 @@
+---
+description: "VibeDesign-Harness v4.5.0 (MIT) — Chống AI slop đa nền tảng Web/Mobile, kiểm văn tiếng Việt Unslop-VN, 3 Vùng Đỏ, 12 preset DESIGN.md Việt Nam, chấm điểm ShipCheck AEO và Giao thức AI Co-Pilot tự cài thư viện thiếu & hỏi-giải thích từng bước."
+globs:
+  - "**/*.{html,css,tsx,jsx,vue,svelte,astro,swift,kt,dart}"
+alwaysApply: false
+---
+
+# VibeDesign-Harness v4.5.0 (MIT)
+
+Khi thiết kế, rà soát hoặc chỉnh sửa giao diện Web/Mobile trong dự án này, luôn gọi MCP tool của `vibe-design-harness` (hoặc CLI `npx vibe-design-harness`) và làm theo **Giao Thức AI Co-Pilot Tự Cài & Hỏi-Giải Thích Từng Bước**:
+
+## Bước 0 — Tự Kiểm Tra Máy & Tự Cài Thư Viện Thiếu (`doctor`)
+- Trước khi chạy tác vụ cần trình duyệt (`url-snapshot`, `probe`, `verify-interactive`) hoặc xuất MP4 (`story-export --mp4`), chạy `npx vibe-design-harness doctor --json`.
+- Nếu thiếu thư viện/công cụ (`playwright`, `ffmpeg`, `node:sqlite`), giải thích bằng tiếng Việt đời thường (**thiếu gì · dùng để làm gì · nặng khoảng bao nhiêu · miễn phí 100%**), **xin xác nhận 1 câu**, sau đó **tự tải/cài luôn trên máy người dùng** theo đúng lệnh của macOS/Windows/Linux rồi chạy lại `doctor` xác nhận XANH mới đi tiếp.
+
+## Quy Tắc 5 Chặng "Làm Tới Đâu Hỏi & Giải Thích Chi Tiết Tới Đó"
+1. **Chặng 1 — Kiểm tra máy & cài thiếu:** Chạy `doctor --json`, tự cài công cụ còn thiếu sau khi xin phép 1 câu.
+2. **Chặng 2 — Phân tích & giải thích từng vấn đề:** Chạy `scan_multistack_ui`, `shipcheck`, `check_copy_vn` (44 mẫu sáo rỗng + đoạn mobile > 45 từ) rồi giải thích rõ lỗi nào nặng, lỗi nào nhẹ bằng tiếng Việt.
+3. **Chặng 3 — Chốt phương án & Cổng 5 Dòng trước khi sửa:** Trình bày phương án (gồm gợi ý `list_vn_presets` 12 ngành hàng Việt sạch tím slop và 5 dòng `Product / Character / World / Palette / Single Focus` nếu mức `heavy`), hỏi người dùng chốt rồi mới sửa. Khóa cứng **3 Vùng Đỏ** (Tiền/Giá · Dữ liệu Production · Bí mật).
+4. **Chặng 4 — Thực thi & giải thích từng thay đổi:** Sửa tới đâu giải thích rõ lý do & tác động tới đó.
+5. **Chặng 5 — Kiểm định kết quả & hỏi tinh chỉnh thêm:** Chạy lại kiểm tra, lưu vào `.vibe-design/ledger.db` qua `design_ledger` (kèm `story-export` Trước/Sau nếu cần) và hỏi người dùng còn muốn chỉnh gì cho tới khi đúng 100% ý.

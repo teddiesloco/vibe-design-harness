@@ -1,0 +1,19 @@
+{
+  "slug": "kit-paper-instrument",
+  "loai": "design-system",
+  "stack": "css-oklch",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 4,
+    "he_mau": 5,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 5
+  },
+  "nguon_goc": "intake-03",
+  "sha256_goc": "3f559c14e34d736a9b4eab6bb6e423b15c576e73e54e75c2f459f10b610b1005",
+  "sha256_moi": "e20fb42a387d89ce967b9c2175c227a0edbfeed3cb92a61928d94622f1a54201",
+  "ngay": "2026-12-05"
+}

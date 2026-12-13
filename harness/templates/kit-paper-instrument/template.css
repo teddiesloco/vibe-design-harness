@@ -1,0 +1,718 @@
+/* ============================================================
+   Buttons: primary, secondary, ghost, disabled
+
+   The primary action is ink on paper. Gold does not fill a button in this kit: a gold slab on paper is the hotel-lobby read. Gold accent appears on the primary arrow rather than filling the button.
+
+   Variants chain on .vdh-button so specificity (0,2,0) wins over generic page
+   anchor resets like `.vdh-system-page a { color: inherit }` (0,1,1).
+   Use class="vdh-button vdh-button-primary", both classes required.
+   ============================================================ */
+
+.vdh-button {
+  position: relative;
+  min-height: var(--vdh-control-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 22px;
+  border-radius: var(--vdh-radius-sm);
+  font-family: var(--vdh-font);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--vdh-quick) var(--vdh-ease), border-color var(--vdh-quick) var(--vdh-ease), color var(--vdh-quick) var(--vdh-ease);
+}
+
+.vdh-button .vdh-button-arrow {
+  width: 16px;
+  height: 8px;
+  display: inline-block;
+  flex: none;
+}
+
+.vdh-button-arrow svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* The arrow says where the button goes. On a button whose target is further
+   down the page (an in-page anchor, or .is-down on the arrow) it curves and
+   points downward on hover, and straightens again on leave. The rest shape
+   is set here too, as the same command list, so the two interpolate. */
+.vdh-button-arrow path {
+  d: path("M0 4C5 4 9 4 14 4M10 0L14 4L10 8");
+  transition: d 420ms var(--vdh-ease);
+}
+
+.vdh-button[href^="#"]:hover .vdh-button-arrow path,
+.vdh-button:hover .vdh-button-arrow.is-down path {
+  d: path("M0 4C7 4 11 4 11 11M7 7L11 11L15 7");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vdh-button-arrow path { transition: none; }
+}
+
+.vdh-button.vdh-button-primary {
+  color: var(--vdh-paper-raised);
+  background: var(--vdh-ink);
+  border-color: var(--vdh-ink);
+}
+
+.vdh-button.vdh-button-primary .vdh-button-arrow {
+  color: var(--vdh-gold);
+}
+
+.vdh-button.vdh-button-primary:hover {
+  color: var(--vdh-paper-raised);
+  background: var(--vdh-text);
+  border-color: var(--vdh-text);
+}
+
+.vdh-button.vdh-button-primary:active {
+  background: oklch(8% 0 0);
+  border-color: oklch(8% 0 0);
+}
+
+.vdh-button.vdh-button-secondary {
+  color: var(--vdh-ink);
+  background: var(--vdh-paper-raised);
+  border-color: var(--vdh-edge);
+}
+
+.vdh-button.vdh-button-secondary:hover {
+  color: var(--vdh-ink);
+  border-color: var(--vdh-ink);
+}
+
+.vdh-button.vdh-button-secondary:active {
+  background: var(--vdh-gray);
+}
+
+.vdh-button.vdh-button-ghost {
+  color: var(--vdh-ink);
+  background: transparent;
+  border-color: transparent;
+  padding: 0 12px;
+}
+
+.vdh-button.vdh-button-ghost:hover {
+  color: var(--vdh-accent-ink);
+}
+
+.vdh-button[disabled],
+.vdh-button.vdh-button-disabled {
+  color: var(--vdh-text-mute-deep);
+  background: transparent;
+  border-color: var(--vdh-rule);
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.vdh-button:focus-visible {
+  outline: 2px solid var(--vdh-focus-ring);
+  outline-offset: 3px;
+}
+
+.vdh-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+
+.vdh-tabs { max-width: 460px; }
+
+.vdh-tab-list { display: flex; border-bottom: 1px solid var(--vdh-rule); }
+
+.vdh-tab-list button {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--vdh-text-muted);
+  cursor: pointer;
+  font-size: 0.92rem;
+  transition: color 180ms var(--vdh-ease), border-color 180ms var(--vdh-ease);
+}
+
+.vdh-tab-list button:hover { color: var(--vdh-ink); }
+
+.vdh-tab-list button[aria-selected="true"] {
+  color: var(--vdh-accent-ink);
+  border-bottom-color: var(--vdh-gold);
+}
+
+.vdh-tab-panel {
+  padding: 22px 4px 0;
+  color: var(--vdh-ink);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   Form controls — input, toggle, checkbox, select
+   ============================================================ */
+
+.vdh-form-sample {
+  display: grid;
+  gap: 22px;
+  max-width: 360px;
+}
+
+.vdh-form-sample label {
+  display: grid;
+  gap: 8px;
+  color: var(--vdh-text-muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.vdh-form-sample input[type="search"],
+.vdh-form-sample input[type="text"] {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--vdh-rule);
+  border-radius: var(--vdh-radius-sm);
+  background: var(--vdh-paper-raised);
+  color: var(--vdh-ink);
+  font-size: 0.92rem;
+}
+
+.vdh-form-sample input[type="search"]:focus,
+.vdh-form-sample input[type="text"]:focus {
+  outline: none;
+  border-color: var(--vdh-patina);
+}
+
+.vdh-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 12px !important;
+}
+
+.vdh-toggle input {
+  appearance: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--vdh-rule);
+  background: var(--vdh-gray);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+
+.vdh-toggle input::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  border-radius: 999px;
+  background: var(--vdh-text-muted);
+  transition: transform 220ms var(--vdh-ease), background 220ms var(--vdh-ease);
+}
+
+.vdh-toggle input:checked {
+  border-color: var(--vdh-patina);
+  background: oklch(48% 0.08 188 / 0.2);
+}
+
+.vdh-toggle input:checked::before {
+  transform: translateX(20px);
+  background: var(--vdh-patina);
+}
+
+.vdh-toggle span { color: var(--vdh-ink); font-size: 0.92rem; }
+
+.vdh-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--vdh-ink);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.vdh-checkbox input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--vdh-rule);
+  border-radius: var(--vdh-radius-sm);
+  background: var(--vdh-paper-raised);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+
+.vdh-checkbox input:checked {
+  border-color: var(--vdh-ink);
+  background: var(--vdh-ink);
+}
+
+.vdh-checkbox input:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--vdh-paper-raised);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.vdh-select {
+  appearance: none;
+  min-height: 46px;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--vdh-rule);
+  border-radius: var(--vdh-radius-sm);
+  background-color: var(--vdh-paper-raised);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23222222' stroke-width='1.2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 10px 6px;
+  color: var(--vdh-ink);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+/* ============================================================
+   Icon button + tooltip
+   ============================================================ */
+
+.vdh-icon-button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--vdh-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vdh-accent-ink);
+  cursor: pointer;
+}
+
+.vdh-tooltip {
+  position: absolute;
+  bottom: calc(100% - 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--vdh-rule);
+  background: var(--vdh-paper-deep);
+  color: var(--vdh-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  border-radius: var(--vdh-radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--vdh-ease);
+}
+
+.vdh-icon-button:focus-visible + .vdh-tooltip {
+  opacity: 1;
+}
+
+/* ============================================================
+   Instrument strip: the system one dark control.
+
+   A row of keys on a dark strip, sitting on the paper like a device on a
+   desk. The active key is raised and carries a gold indicator. Use for tab
+   strips, view switches and command pickers: anything the reader operates.
+   Never for decoration, and never for a link list.
+
+   Markup: <div class="vdh-instrument-strip" role="tablist">
+             <button class="vdh-instrument-key is-active">One</button>
+             <button class="vdh-instrument-key">Two</button>
+           </div>
+   ============================================================ */
+.vdh-instrument-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--vdh-instrument);
+  border: 1px solid var(--vdh-instrument-deep);
+  border-radius: var(--vdh-radius-pill);
+  box-shadow: inset 0 1px 0 var(--vdh-instrument-rule), var(--vdh-lift-1);
+}
+
+.vdh-instrument-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--vdh-control-md);
+  padding: 0 14px 0 12px;
+  color: var(--vdh-instrument-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--vdh-radius-pill);
+  font-family: var(--vdh-mono);
+  font-size: var(--vdh-type-label-size);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--vdh-quick) var(--vdh-ease), background-color var(--vdh-quick) var(--vdh-ease);
+}
+
+.vdh-instrument-key::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--vdh-instrument-raised);
+  box-shadow: inset 0 0 0 1px var(--vdh-instrument-rule);
+  transition: background-color var(--vdh-quick) var(--vdh-ease), box-shadow var(--vdh-quick) var(--vdh-ease);
+}
+
+.vdh-instrument-key:hover,
+.vdh-instrument-key:focus-visible {
+  color: var(--vdh-instrument-text);
+}
+
+.vdh-instrument-key:focus-visible {
+  outline: 2px solid var(--vdh-focus-ring);
+  outline-offset: 2px;
+}
+
+.vdh-instrument-key.is-active,
+.vdh-instrument-key[aria-selected="true"] {
+  color: var(--vdh-instrument-text);
+  background: var(--vdh-instrument-raised);
+  box-shadow: inset 0 1px 0 var(--vdh-instrument-edge), var(--vdh-key-lift);
+}
+
+.vdh-instrument-key.is-active::before,
+.vdh-instrument-key[aria-selected="true"]::before {
+  background: var(--vdh-gold);
+  box-shadow: var(--vdh-indicator-glow);
+}
+
+/* ============================================================
+   Grain.
+
+   Grain is part of a material, not a layer over the page. The page ground
+   (the paper) carries it, and so do the moulded surfaces: the recessed
+   track and raised caps of a paper strip, the dark instruments, code
+   blocks. Anything that sits on top of those (a card, a demo, an image,
+   type) is clean. One 160px tile of monochrome noise from an SVG filter,
+   held under 6% on paper and a little higher on dark, where it is what
+   makes a strip read as a part instead of a black rectangle.
+   ============================================================ */
+:root {
+  --vdh-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The paper. Fixed behind the page's content, above the canvas colour. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: var(--vdh-grain);
+  background-size: 160px 160px;
+}
+
+/* Moulded surfaces. The pseudo sits under the surface's own children. */
+.vdh-grain,
+.vdh-instrument-strip {
+  position: relative;
+}
+
+.vdh-grain::before,
+.vdh-instrument-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  will-change: opacity;
+  background-image: var(--vdh-grain);
+  background-size: 160px 160px;
+}
+
+.vdh-instrument-strip.is-paper::before {
+  opacity: 0.05;
+  mix-blend-mode: normal;
+}
+
+/* The strip is its own stacking context: grain at 0, the cap at 1, the
+   labels at 2, whatever the page around it does. */
+.vdh-instrument-strip {
+  isolation: isolate;
+}
+
+
+.vdh-instrument-strip > :not(.vdh-thumb) {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================
+   Switch: a physical slide switch for one on/off state.
+
+   A recessed track, a raised knob that slides from left (off) to right
+   (on), and a lit dot on the knob when on. Markup:
+   <button class="vdh-switch" type="button" aria-pressed="true">
+     <span class="vdh-switch-track" aria-hidden="true"><span class="vdh-switch-knob"></span></span>
+     <span class="vdh-switch-label">Detector on</span>
+   </button>
+   ============================================================ */
+.vdh-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vdh-text-muted);
+  font-family: var(--vdh-font);
+  font-size: var(--vdh-type-ui-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vdh-switch[aria-pressed="true"] {
+  color: var(--vdh-ink);
+}
+
+.vdh-switch-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--vdh-radius-pill);
+  background: var(--vdh-gray-2);
+  box-shadow: var(--vdh-track-recess);
+  transition: background-color var(--vdh-quick) var(--vdh-ease);
+}
+
+.vdh-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--vdh-paper-raised);
+  box-shadow: var(--vdh-cap-lift);
+  transition: transform 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.vdh-switch-knob::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--vdh-gray-2);
+  box-shadow: inset 0 1px 1px oklch(13% 0 0 / 0.18);
+  transition: background-color var(--vdh-quick) var(--vdh-ease), box-shadow var(--vdh-quick) var(--vdh-ease);
+}
+
+.vdh-switch[aria-pressed="true"] .vdh-switch-knob {
+  transform: translateX(20px);
+}
+
+.vdh-switch[aria-pressed="true"] .vdh-switch-knob::after {
+  background: var(--vdh-patina);
+  box-shadow: var(--vdh-led);
+}
+
+.vdh-switch:active .vdh-switch-knob {
+  box-shadow: var(--vdh-cap-press);
+}
+
+.vdh-switch:focus-visible {
+  outline: none;
+}
+
+.vdh-switch:focus-visible .vdh-switch-track {
+  outline: 2px solid var(--vdh-gold);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Tag: compact mono status label (ink on gold or quiet gray).
+   ============================================================ */
+.vdh-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 7px;
+  color: var(--vdh-ink);
+  background: var(--vdh-gold);
+  border-radius: var(--vdh-radius-sm);
+  font-family: var(--vdh-mono);
+  font-size: var(--vdh-type-eyebrow-size);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* A quiet tag for a secondary label sitting next to a gold one. */
+.vdh-tag.is-quiet {
+  color: var(--vdh-text-muted);
+  background: var(--vdh-gray);
+}
+
+/* Paper variant. A page control (a view switch, a tab row) sits on paper
+   and keeps the gold dot, so it does not compete with the primary action
+   the way a dark strip does. The dark strip is for product chrome: the
+   live picker, lab toolbars, terminals. */
+
+.vdh-instrument-strip.is-paper {
+  background: var(--vdh-gray);
+  border-color: transparent;
+  box-shadow: var(--vdh-track-recess);
+}
+
+.vdh-instrument-strip.is-paper .vdh-instrument-key {
+  color: var(--vdh-text-muted);
+  transition: color var(--vdh-quick) var(--vdh-ease), background-color var(--vdh-quick) var(--vdh-ease), box-shadow var(--vdh-quick) var(--vdh-ease), transform var(--vdh-quick) var(--vdh-ease);
+}
+
+.vdh-instrument-strip.is-paper .vdh-instrument-key::before {
+  background: var(--vdh-gray-2);
+  box-shadow: inset 0 1px 1px oklch(13% 0 0 / 0.18);
+}
+
+.vdh-instrument-strip.is-paper .vdh-instrument-key:hover,
+.vdh-instrument-strip.is-paper .vdh-instrument-key:focus-visible {
+  color: var(--vdh-ink);
+}
+
+.vdh-instrument-strip.is-paper .vdh-instrument-key:active {
+  box-shadow: var(--vdh-cap-press);
+  transform: translateY(1px);
+}
+
+/* The raised cap. Light from above: a white edge on top, a hard shadow
+   underneath, so it stands a millimetre proud of the track. */
+.vdh-instrument-strip.is-paper .vdh-instrument-key.is-active,
+.vdh-instrument-strip.is-paper .vdh-instrument-key[aria-selected="true"],
+.vdh-instrument-strip.is-paper .vdh-instrument-key[aria-pressed="true"] {
+  color: var(--vdh-ink);
+  background: var(--vdh-paper-raised);
+  box-shadow: var(--vdh-cap-lift);
+}
+
+.vdh-instrument-strip.is-paper .vdh-instrument-key.is-active::before,
+.vdh-instrument-strip.is-paper .vdh-instrument-key[aria-selected="true"]::before,
+.vdh-instrument-strip.is-paper .vdh-instrument-key[aria-pressed="true"]::before {
+  background: var(--vdh-patina);
+  box-shadow: 0 0 0 1px oklch(13% 0 0 / 0.12), 0 0 4px color-mix(in oklch, var(--vdh-patina) 60%, transparent);
+}
+
+.vdh-instrument-strip.is-paper .vdh-instrument-key:focus-visible {
+  outline: 2px solid var(--vdh-focus-ring);
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   Instrument strip thumb (real element, positioned by
+   segmented-strip controller). Last in the file on purpose: these override the
+   key's own cap, and they must come after every key rule above.
+   ============================================================ */
+.vdh-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: var(--vdh-radius-pill);
+  background: var(--vdh-instrument-raised);
+  box-shadow: inset 0 1px 0 var(--vdh-instrument-edge), var(--vdh-key-lift);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.vdh-instrument-strip.is-paper .vdh-thumb {
+  background: var(--vdh-paper-raised);
+  box-shadow: var(--vdh-cap-lift);
+}
+
+.vdh-instrument-strip.has-thumb .vdh-instrument-key,
+.vdh-instrument-strip.has-thumb .vdh-instrument-key.is-active,
+.vdh-instrument-strip.has-thumb .vdh-instrument-key[aria-selected="true"],
+.vdh-instrument-strip.has-thumb .vdh-instrument-key[aria-pressed="true"],
+.vdh-instrument-strip.is-paper.has-thumb .vdh-instrument-key.is-active,
+.vdh-instrument-strip.is-paper.has-thumb .vdh-instrument-key[aria-selected="true"],
+.vdh-instrument-strip.is-paper.has-thumb .vdh-instrument-key[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: color 120ms var(--vdh-ease);
+}
+
+.vdh-instrument-strip.has-thumb .vdh-instrument-key::before {
+  transition: background-color 120ms var(--vdh-ease), box-shadow 120ms var(--vdh-ease);
+}
+
+/* Dark instruments need the light state color for keyboard focus. */
+.vdh-instrument-strip:not(.is-paper),
+.live-demo-gbar,
+.live-demo-ctx,
+.worlds-rating {
+  --vdh-focus-ring: var(--vdh-patina);
+}
+
+/* Touch gets the kit's large target, without enlarging the desktop controls
+   or their labels. Pointer capability also covers tablets with a keyboard. */
+@media (any-pointer: coarse) {
+  .vdh-instrument-strip .vdh-instrument-key,
+  .vdh-segmented button {
+    min-height: var(--vdh-control-lg);
+    min-width: var(--vdh-control-lg);
+  }
+
+  .site-header-menu {
+    width: var(--vdh-control-lg);
+    height: var(--vdh-control-lg);
+  }
+
+  .vdh-chrome .site-header-brand,
+  .vdh-chrome .site-header-github {
+    min-height: var(--vdh-control-lg);
+  }
+
+  .vdh-chrome .site-header-nav a {
+    min-height: var(--vdh-control-lg);
+    min-width: var(--vdh-control-lg);
+    padding-block: 10px;
+  }
+}

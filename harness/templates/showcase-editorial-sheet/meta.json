@@ -1,0 +1,19 @@
+{
+  "slug": "showcase-editorial-sheet",
+  "loai": "design-system",
+  "stack": "css",
+  "diem": {
+    "tong": 28,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 4,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-02",
+  "sha256_goc": "03677b0c2699d05237b5610cbf7e06999f0cd6884aeceb5cf0a8276f429a2cea",
+  "sha256_moi": "51988c120aa918edb836274b5eaeaf221846e08545232f7022c32afa2e7fd3f0",
+  "ngay": "2026-12-05"
+}

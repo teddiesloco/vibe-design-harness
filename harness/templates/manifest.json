@@ -1,0 +1,234 @@
+{
+  "ngay": "2026-12-13",
+  "tong_so": 22,
+  "phan_loai": {
+    "landing": 5,
+    "mobile-app": 6,
+    "web-app": 2,
+    "design-system": 5,
+    "mobile-component": 2,
+    "pricing": 2
+  },
+  "templates": [
+    {
+      "slug": "landing-atmospheric-dark",
+      "loai": "landing",
+      "stack": "html-css-js",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/landing-atmospheric-dark/template.html",
+      "sha256": "0f310f11c6f579569533b7862f371882fc9da4ccb225910427cf4268751ce490",
+      "meta_sha256": "a76a12e89fe0d04d63c91ac3cb3bff8d7cc1f87522b145ff4723b98eee97ca96"
+    },
+    {
+      "slug": "landing-editorial-ledger",
+      "loai": "landing",
+      "stack": "html-css-js",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/landing-editorial-ledger/template.html",
+      "sha256": "478d1f33fa853c7985ed059733b7e7c64128b9f76aa672fe922e4d4ac38b7f92",
+      "meta_sha256": "c6c160fc47b36ff764b0d837bbb8a3900407da6b8d9cedeb33d28c88411d8a75"
+    },
+    {
+      "slug": "landing-overprint-poster",
+      "loai": "landing",
+      "stack": "html-css-js",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/landing-overprint-poster/template.html",
+      "sha256": "5301507670eb19861aa12155a82c88fc7bdfde12a08216cdfbc392ba0a31176c",
+      "meta_sha256": "9eb1ed4fc176817023dcc0a83baff2e8337c0d8d91272fee5cda7fea6cd417d9"
+    },
+    {
+      "slug": "landing-saas-workflow",
+      "loai": "landing",
+      "stack": "html-css-js",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/landing-saas-workflow/template.html",
+      "sha256": "d703ae08a1ba0157d8576f30b4367f8df5d0684ca580adc7e66155754cdd985c",
+      "meta_sha256": "7901f009e9e9801544a66b8522a414e9444ba5ec683c8b0f62fb95fa1e3a052f"
+    },
+    {
+      "slug": "mobile-calorie-showcase",
+      "loai": "mobile-app",
+      "stack": "html-tailwind-v4",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/mobile-calorie-showcase/template.html",
+      "sha256": "c358d9fb9e2ca6713f0a5738affb76dbbc4d104e92fcb6679163651a82fe115f",
+      "meta_sha256": "2efa579c0b1994d260619171341dccdded36739fa5d17172eb0ee3fd0a24d3e3"
+    },
+    {
+      "slug": "mobile-immersive-audio",
+      "loai": "mobile-app",
+      "stack": "html-tailwind-v4",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/mobile-immersive-audio/template.html",
+      "sha256": "5e2a6a0d50dcc7305ed142523d0fccb5fcf66a9e0afeba4fe481e1a47fe7f4be",
+      "meta_sha256": "95fb7ef07e0b537057be4f9731c903bebb8f538670e8b45dabbb4b2efe311f37"
+    },
+    {
+      "slug": "mobile-playful-learning",
+      "loai": "mobile-app",
+      "stack": "html-tailwind-v4",
+      "diem": 29,
+      "thang": 30,
+      "file": "harness/templates/mobile-playful-learning/template.html",
+      "sha256": "d30eca81cfa57a7cf67b9926c7d97d6aeac6ffa0510ffaf5fa203060fa93bde8",
+      "meta_sha256": "7a92cb4c62b466c6159a159f89c9e1417d865940da02b56ecb97050e88b164c9"
+    },
+    {
+      "slug": "app-kanban-board",
+      "loai": "web-app",
+      "stack": "html-tailwind-v4",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/app-kanban-board/template.html",
+      "sha256": "de3e9178f88f8a59da563ca46fcc10a525f8ba6467ec581ba269eca45474840f",
+      "meta_sha256": "1c9eabc2e1e11e42a317618f6957556d008eb2d8915be6eb7f75e110fb8c3d36"
+    },
+    {
+      "slug": "kit-paper-instrument",
+      "loai": "design-system",
+      "stack": "css-oklch",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/kit-paper-instrument/template.css",
+      "sha256": "e20fb42a387d89ce967b9c2175c227a0edbfeed3cb92a61928d94622f1a54201",
+      "meta_sha256": "8df1c2acea3b8cc917867e1b3e28b0e96a9c61517e3da1d166224ba1b2ef242f"
+    },
+    {
+      "slug": "mobile-finance-clean",
+      "loai": "mobile-app",
+      "stack": "html-tailwind-v4",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/mobile-finance-clean/template.html",
+      "sha256": "e91fdc4fb19677a8e6c901de9106afc12e8c84c291c767a6b23593144ffd5d9e",
+      "meta_sha256": "13fdc1f44c9506bb86815449d20b50c2c2b7b642065ac1ae2521df7a7362325e"
+    },
+    {
+      "slug": "mobile-fnb-order",
+      "loai": "mobile-app",
+      "stack": "html-tailwind-v4",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/mobile-fnb-order/template.html",
+      "sha256": "f5927efdc928255adf42fea473e285a4d33796b2d92e64a4409bbfa5a6409ab9",
+      "meta_sha256": "b0cf8dc44534df9b1099668d8a3ca7d6cece7715fe65ff11e26a0cf78ec43d8f"
+    },
+    {
+      "slug": "mobile-homestay-photo",
+      "loai": "mobile-app",
+      "stack": "html-tailwind-v4",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/mobile-homestay-photo/template.html",
+      "sha256": "33beacefe0904ec15dc13ff9dcad17de2d0a6ebdd5794a53ad0f52e27796de10",
+      "meta_sha256": "60f243e2154c2670c5f59e6d6b87e4692b58a946834877448397f1de0a7d9345"
+    },
+    {
+      "slug": "mobile-tabbar-patterns",
+      "loai": "mobile-component",
+      "stack": "html-tailwind-v4",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/mobile-tabbar-patterns/template.html",
+      "sha256": "5f88f61de6df920015f49f9479cd6424e7a146cf760130855b81de50026f0957",
+      "meta_sha256": "fbda3c67dabd6ea3815bcce1ffbe599d74c0798e97697155a484ad8e21dd81a4"
+    },
+    {
+      "slug": "showcase-editorial-sheet",
+      "loai": "design-system",
+      "stack": "css",
+      "diem": 28,
+      "thang": 30,
+      "file": "harness/templates/showcase-editorial-sheet/template.css",
+      "sha256": "51988c120aa918edb836274b5eaeaf221846e08545232f7022c32afa2e7fd3f0",
+      "meta_sha256": "45fc9a8c2bd55dddbf885b7b5d30228cd895bc796d3897af8f01846b9258bd06"
+    },
+    {
+      "slug": "mobile-curved-charts",
+      "loai": "mobile-component",
+      "stack": "html-tailwind-v4",
+      "diem": 27,
+      "thang": 30,
+      "file": "harness/templates/mobile-curved-charts/template.html",
+      "sha256": "0e0f4051b5370c28121b735830915d0d5a138ae2dabc8339af55665d94252568",
+      "meta_sha256": "a72f9c19eefd8e6f2df1065d52561700146170e5beba8505062ff5ab2e06c842"
+    },
+    {
+      "slug": "tokens-nocturnal-oklch",
+      "loai": "design-system",
+      "stack": "css-oklch",
+      "diem": 27,
+      "thang": 30,
+      "file": "harness/templates/tokens-nocturnal-oklch/template.css",
+      "sha256": "9e6ee0f5a14f3f4704200776fcb097582def0660f393b737d6c5836739468de5",
+      "meta_sha256": "4cc275a4cf0cf19882a12dc730795e8382d18e038b56e0cda105382c9a755935"
+    },
+    {
+      "slug": "tokens-paper-instrument",
+      "loai": "design-system",
+      "stack": "css-oklch",
+      "diem": 27,
+      "thang": 30,
+      "file": "harness/templates/tokens-paper-instrument/template.css",
+      "sha256": "6c4d917faf55d9dfd8fc4c624b57de36fe287fff1121f423885bbea3669cb1d9",
+      "meta_sha256": "1006dfa2b9326032a84ff5dd580bd47095a8db0918fe4071909176c4ba5a6416"
+    },
+    {
+      "slug": "pricing-saas-3col",
+      "loai": "pricing",
+      "stack": "html-tailwind-v3",
+      "diem": 25,
+      "thang": 30,
+      "file": "harness/templates/pricing-saas-3col/template.html",
+      "sha256": "5be474844231245ffa24030922105c20481a89b17bb63ee671edb31ec5a8ec36",
+      "meta_sha256": "8fcc6d73c0aff9d4240b965d9adf94a915ce0d32ba6ea3198a6aed30e3dae449"
+    },
+    {
+      "slug": "app-settings-clean",
+      "loai": "web-app",
+      "stack": "html-css",
+      "diem": 24,
+      "thang": 30,
+      "file": "harness/templates/app-settings-clean/template.html",
+      "sha256": "7da20e7a06751fa79f94eb96ef745328d99d65fc6615f448572c28aeb8d026e3",
+      "meta_sha256": "33918f214a22a9425ff1eab59294d4cc7daf822a88b47aec625ec17593166d51"
+    },
+    {
+      "slug": "landing-telemetry-clean",
+      "loai": "landing",
+      "stack": "html-css",
+      "diem": 24,
+      "thang": 30,
+      "file": "harness/templates/landing-telemetry-clean/template.html",
+      "sha256": "b651db3e2efd3893a8aa3546c139aa16f80ec5d012f39bcde7041d87a57c3f95",
+      "meta_sha256": "ee3652f56ae5fbb72bf740d10bca7061e1013d944df218d4262df0f128370899"
+    },
+    {
+      "slug": "tokens-dual-theme-tw4",
+      "loai": "design-system",
+      "stack": "css-tailwind-v4",
+      "diem": 24,
+      "thang": 30,
+      "file": "harness/templates/tokens-dual-theme-tw4/template.css",
+      "sha256": "247f2f821c9a469c9329721e8a0d2427f2f4b39beae06a3533eb8bfd593ab5f8",
+      "meta_sha256": "01ee5afc21fbc8c22ea12bb054e77b8a363e3a002662ab704f8fbacb5d28cf5b"
+    },
+    {
+      "slug": "pricing-tiers-clean",
+      "loai": "pricing",
+      "stack": "html-css",
+      "diem": 22,
+      "thang": 30,
+      "file": "harness/templates/pricing-tiers-clean/template.html",
+      "sha256": "e71c1bda2f302c475e9a5581f735f931f0b880b0cb1751030ea91e80aaedf526",
+      "meta_sha256": "f680bf8eaba7dc3403e22eaa0d089b60e7e735e01de5f9e3beec365ebcd126d2"
+    }
+  ]
+}

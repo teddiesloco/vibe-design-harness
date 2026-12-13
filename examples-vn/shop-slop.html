@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Siêu Thị Đồ Gia Dụng — Đừng Bỏ Lỡ Cơ Hội Số Lượng Có Hạn</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Anton", "Impact", sans-serif;
+      line-height: 1.1;
+      background: #18181b;
+      color: #ffffff;
+    }
+    .shell { max-width: 980px; margin: 0 auto; padding: 32px 18px; }
+    .hero { padding: 40px 24px; background: linear-gradient(90deg, #9333ea, #ec4899); border-radius: 20px; }
+    .products { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+    .item { padding: 18px; background: #27272a; border-radius: 14px; }
+  </style>
+</head>
+<body class="bg-gray-800 font-[Syne]">
+  <div class="shell">
+    <section class="hero from-purple-600 to-blue-600">
+      <h1 class="animate-bounce">Khai phóng sức mạnh căn bếp hiện đại hơn bao giờ hết</h1>
+      <p class="leading-none">
+        Bài viết này sẽ giúp bạn tìm ra chiếc cầu nối hoàn hảo giữa công nghệ hiện đại và bữa cơm gia đình ấm cúng nhờ nồi chiên không dầu thế hệ mới mang đến trải nghiệm liền mạch, nhanh chóng, chính xác và hiệu quả cho hàng triệu gia đình Việt bận rộn không có nhiều thời gian nấu nướng mỗi buổi tối đi làm về.
+      </p>
+      <a href="https://example.com/deal" target="_blank" class="rounded-full px-12 py-3 transition-all outline-none">
+        Đừng bỏ lỡ — Số lượng có hạn!
+      </a>
+    </section>
+
+    <section class="products backdrop-blur-xl">
+      <div class="item">
+        <img src="airfryer.jpg">
+        <h2>Nồi Chiên 6L — Một bước ngoặt trong căn bếp</h2>
+        <p>Đặt ngay. Giao nhanh. Dùng sướng. Quá đỉnh.</p>
+      </div>
+      <div class="item">
+        <img src="blender.jpg">
+        <h2>Máy Xay Sinh Tố — Tiên phong dẫn đầu xu hướng</h2>
+        <p>Không đơn thuần là máy xay mà còn là chìa khóa thành công cho sức khỏe. Bạn nghĩ sao về điều này?</p>
+      </div>
+    </section>
+
+    <form action="/checkout">
+      <input type="text" name="fullname" placeholder="Họ tên người nhận">
+      <button type="submit" class="bg-rose-600 text-white">Xác nhận đặt hàng</button>
+    </form>
+  </div>
+
+  <script>
+    const SHOP_PAYMENT_SECRET = "demo_shop_api_secret_77889900aabbccddeeff";
+    document.write("<!-- promo tracker -->");
+  </script>
+</body>
+</html>

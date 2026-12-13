@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-immersive-audio",
+  "loai": "mobile-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 4,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 5
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "8005552d0497f0a5a52711f7cc1f7e1552ecc2e8d9064c1b5de3448e1442374b",
+  "sha256_moi": "5e2a6a0d50dcc7305ed142523d0fccb5fcf66a9e0afeba4fe481e1a47fe7f4be",
+  "ngay": "2026-12-05"
+}

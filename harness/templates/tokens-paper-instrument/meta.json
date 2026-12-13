@@ -1,0 +1,19 @@
+{
+  "slug": "tokens-paper-instrument",
+  "loai": "design-system",
+  "stack": "css-oklch",
+  "diem": {
+    "tong": 27,
+    "thang": 30,
+    "bo_cuc": 3,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-03",
+  "sha256_goc": "2f17d5a3d0df08807bd167521e288bc5db63320dad2e81e8b71050f9c8bb02a8",
+  "sha256_moi": "6c4d917faf55d9dfd8fc4c624b57de36fe287fff1121f423885bbea3669cb1d9",
+  "ngay": "2026-12-05"
+}

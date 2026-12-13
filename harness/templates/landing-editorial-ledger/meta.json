@@ -1,0 +1,19 @@
+{
+  "slug": "landing-editorial-ledger",
+  "loai": "landing",
+  "stack": "html-css-js",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-02",
+  "sha256_goc": "51c9177037da9ec810d81ce809df358c48b33c19c88dbda5192c2d1508ee5c50",
+  "sha256_moi": "478d1f33fa853c7985ed059733b7e7c64128b9f76aa672fe922e4d4ac38b7f92",
+  "ngay": "2026-12-05"
+}

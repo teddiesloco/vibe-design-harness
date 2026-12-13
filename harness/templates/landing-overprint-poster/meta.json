@@ -1,0 +1,19 @@
+{
+  "slug": "landing-overprint-poster",
+  "loai": "landing",
+  "stack": "html-css-js",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-02",
+  "sha256_goc": "810cddd441d619cfceb6815177c60412d7f91a1e30971141830f77f29a1c6615",
+  "sha256_moi": "5301507670eb19861aa12155a82c88fc7bdfde12a08216cdfbc392ba0a31176c",
+  "ngay": "2026-12-05"
+}

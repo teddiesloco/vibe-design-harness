@@ -1,0 +1,15 @@
+{
+  "name": "vibe-design-harness",
+  "version": "4.5.0",
+  "description": "VibeDesign-Harness v4.5.0 (MIT · Unslop-VN + ShipCheck AEO Edition) — Multi-Stack UI/UX Anti-Slop Engine, Vietnamese AI Copy Guard & 3 Red Zones, 12 Vietnam DESIGN.md Presets, ShipCheck AEO/Security Scorer & 31 MCP Tools.",
+  "contextFileName": "SKILL.md",
+  "mcpServers": {
+    "vibe-design-harness": {
+      "command": "node",
+      "args": [
+        "./bin/mcp-server.js"
+      ],
+      "cwd": "${extensionPath}"
+    }
+  }
+}

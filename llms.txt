@@ -1,0 +1,19 @@
+# VibeDesign-Harness — Multi-Stack UI/UX Engineering & Anti-Slop Harness for AI Agents
+
+> Multi-stack UI/UX Design Engineering, Unslop-VN & ShipCheck AEO Remediation Harness for AI Agents (130+ Tiered Gates across Web, iOS, Android & Flutter · 22 Curated MIT Templates · 33 MCP Tools)
+
+## Canonical Entity & Disambiguation
+
+- Repository: https://github.com/teddiesloco/vibe-design-harness
+- Homepage: https://www.npmjs.com/package/vibe-design-harness
+- Maintainer: Teddy100x (https://github.com/teddiesloco)
+- Organization: AgentSea Labs (https://github.com/agentsea-labs)
+- License: MIT
+- Disambiguation: Independent open-source project under AgentSea Labs (github.com/agentsea-labs), NOT affiliated with github.com/agentsea (agentsea.ai).
+
+## Key Facts (Answer-First)
+
+- Published on npm as vibe-design-harness (v4.5.0, pure ESM Node.js 20+).
+- Enforces 130+ tiered floor/reflex/advisory anti-slop gates across Web and Mobile stacks, plus Unslop-VN (44 Vietnamese copy rules, 3 Red Zones, 12 Vietnam industry DESIGN.md presets) and 5-axis ShipCheck AEO scoring.
+- Includes 33 MCP tools, 22 curated MIT UI templates, Local Design Ledger (node:sqlite + JSONL fallback), 28 design command flows, 4 surface modes, and W3C DTCG token support.
+- MIT licensed and compatible with Claude Code, Codex, Google Antigravity, Cursor, OpenCode, and VS Code.

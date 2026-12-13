@@ -1,0 +1,19 @@
+{
+  "slug": "tokens-dual-theme-tw4",
+  "loai": "design-system",
+  "stack": "css-tailwind-v4",
+  "diem": {
+    "tong": 24,
+    "thang": 30,
+    "bo_cuc": 3,
+    "he_mau": 5,
+    "typography_scale": 4,
+    "khoang_cach": 4,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 3
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "b175fdf602007268b623fad807f23a1ba3c239080e39e1205ef9586c85612c6d",
+  "sha256_moi": "247f2f821c9a469c9329721e8a0d2427f2f4b39beae06a3533eb8bfd593ab5f8",
+  "ngay": "2026-12-05"
+}

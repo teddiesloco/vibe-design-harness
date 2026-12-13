@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use vibe-design-harness in your project or research, please cite it using this metadata."
+title: "VibeDesign-Harness — Multi-Stack UI/UX Engineering & Anti-Slop Harness for AI Agents"
+authors:
+  - alias: "Teddy100x"
+    family-names: "Teddy100x"
+    affiliation: "AgentSea Labs"
+    email: "teddiesloco@gmail.com"
+url: "https://www.npmjs.com/package/vibe-design-harness"
+repository-code: "https://github.com/teddiesloco/vibe-design-harness"
+license: "MIT"
+keywords:
+  - ai-agents
+  - anti-slop
+  - claude-code
+  - codex
+  - cursor
+  - design-system
+  - design-tokens
+  - developer-tools

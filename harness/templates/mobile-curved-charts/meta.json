@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-curved-charts",
+  "loai": "mobile-component",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 27,
+    "thang": 30,
+    "bo_cuc": 4,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 3
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "5e78b5e10fa1fa77c4bdec99be1c0702bed353a7c065d411f3d1dd69590865b1",
+  "sha256_moi": "0e0f4051b5370c28121b735830915d0d5a138ae2dabc8339af55665d94252568",
+  "ngay": "2026-12-05"
+}

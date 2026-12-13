@@ -1,0 +1,19 @@
+{
+  "slug": "mobile-calorie-showcase",
+  "loai": "mobile-app",
+  "stack": "html-tailwind-v4",
+  "diem": {
+    "tong": 29,
+    "thang": 30,
+    "bo_cuc": 5,
+    "he_mau": 5,
+    "typography_scale": 5,
+    "khoang_cach": 5,
+    "chi_tiet_be_mat": 5,
+    "chuyen_dong": 4
+  },
+  "nguon_goc": "intake-04",
+  "sha256_goc": "7e38cd534aef328a85636409cbefb9e2bbb860168153c8042fdf072ff1037252",
+  "sha256_moi": "c358d9fb9e2ca6713f0a5738affb76dbbc4d104e92fcb6679163651a82fe115f",
+  "ngay": "2026-12-05"
+}
