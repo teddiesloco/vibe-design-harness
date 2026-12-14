@@ -9,6 +9,8 @@
   },
   "files": [
     "index.js",
+    "LICENSE",
+    "NOTICE",
     "SKILL.md",
     "llms.txt",
     "CITATION.cff",
@@ -25,7 +27,8 @@
     "harness/",
     "presets/",
     "references/",
-    "scripts/"
+    "scripts/",
+    "vendor/"
   ],
   "bin": {
     "ags-design-harness": "bin/cli.js",

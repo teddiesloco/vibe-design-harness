@@ -1,0 +1,29 @@
+VibeDesign-Harness (AgentSea Labs)
+Copyright (c) 2026 Teddy100x / AgentSea Labs
+
+This project is licensed under the MIT License (see LICENSE).
+
+===============================================================================
+THIRD-PARTY OPEN-SOURCE REFERENCES & ATTRIBUTIONS (MIT / OFL-1.1)
+===============================================================================
+
+1. Warm Ink & Paper Color Scale (references/design-systems/tokens-warm-ink.css)
+   Based on Flexoki color scheme (https://github.com/kepano/flexoki)
+   Copyright (c) 2023 Steph Ango
+   License: MIT
+
+2. Pigment Color Mixing Reference (references/design-systems/pigment-color-mixing.md)
+   References Kubelka-Munk pigment mixing from Spectral.js (https://github.com/rvanwijnen/spectral.js)
+   Copyright (c) 2025 Ronald van Wijnen
+   License: MIT
+
+3. Curated Anti-Slop CSS Background Patterns (references/landing/background-patterns-curated.md)
+   Selected pure-CSS background patterns from Pattern Craft (https://github.com/megh-bari/pattern-craft)
+   Copyright (c) 2025 Megh Bari
+   License: MIT
+
+4. Referenced Open-Source Registries & Fonts (references/curated-component-registries.md)
+   - UI Layouts (MIT), SmoothUI (MIT), Morphicons (MIT), ThreeUI Community (MIT)
+   - Mona Sans (SIL Open Font License 1.1, GitHub)
+   - Maple Mono (SIL Open Font License 1.1)
+   - Departure Mono (MIT)

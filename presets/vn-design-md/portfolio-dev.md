@@ -18,10 +18,11 @@
 - **Cấm:** `bg-gray-800`, `from-purple-600 to-blue-600`, thanh progress bar tự chấm điểm "TypeScript 90%".
 
 ## 3. Typography Tiếng Việt (U+0102–U+1EF9)
-- **Font Display:** `Bricolage Grotesque`, `Be Vietnam Pro`, sans-serif
-- **Font Body / Bài Viết Kỹ Thuật:** `Be Vietnam Pro`, system-ui, sans-serif
-- **Font Code / Commit / Ngày:** `JetBrains Mono` + `tabular-nums`
+- **Font Display:** `Mona Sans` (OFL-1.1 · Google Fonts đủ subset `vietnamese`), `Bricolage Grotesque`, `Be Vietnam Pro`, sans-serif
+- **Font Body / Bài Viết Kỹ Thuật:** `Be Vietnam Pro`, `Mona Sans`, system-ui, sans-serif
+- **Font Code / Commit / Ngày:** `JetBrains Mono` (hoặc cài cục bộ `Maple Mono` cho IDE/code block) + `tabular-nums`
 - **Line-height:** Đoạn mô tả kiến trúc `1.62`, khối code `1.5`.
+- **Tài nguyên mở rộng sạch (MIT):** Hệ màu giấy–mực ấm tại `references/design-systems/tokens-warm-ink.css` và danh mục component/icon sạch telemetry tại `references/curated-component-registries.md`.
 
 ## 4. Kiến Trúc Bố Cục Đặc Thù Portfolio Dev Việt
 1. **Dòng mở đầu 1 câu nói thẳng làm được gì:** Ví dụ "Xây dựng hệ thống backend Node.js/Rust và công cụ AI chạy thực tế cho SME."

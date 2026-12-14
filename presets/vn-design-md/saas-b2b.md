@@ -19,10 +19,11 @@
 - **Cấm:** `from-purple-600 to-blue-600`, `bg-gray-800`, card bóng đổ dày lặp 6 lần.
 
 ## 3. Typography Tiếng Việt (U+0102–U+1EF9)
-- **Font Display:** `Bricolage Grotesque`, `Be Vietnam Pro`, sans-serif
-- **Font Body / UI:** `Be Vietnam Pro`, system-ui, sans-serif
+- **Font Display:** `Mona Sans` (OFL-1.1 · Google Fonts hỗ trợ đầy đủ `vietnamese` + `latin-ext`), `Bricolage Grotesque`, `Be Vietnam Pro`, sans-serif
+- **Font Body / UI:** `Be Vietnam Pro`, `Mona Sans`, system-ui, sans-serif
 - **Font Dữ Liệu / API / Giá VNĐ:** `JetBrains Mono` + `tabular-nums`
 - **Line-height:** Tiêu đề `1.14`, mô tả tính năng `1.58`.
+- **Tài nguyên mở rộng sạch (MIT):** Bảng màu giấy–mực ấm dự phòng tại `references/design-systems/tokens-warm-ink.css` và 20 lưới nền CSS sạch slop tại `references/landing/background-patterns-curated.md`.
 
 ## 4. Kiến Trúc Bố Cục Đặc Thù SaaS B2B Việt
 1. **Hero + Ảnh màn hình thật (không vẽ hình minh họa trừu tượng):** Hiển thị luồng xuất hóa đơn, đối soát VietQR, đồng bộ Zalo OA.
