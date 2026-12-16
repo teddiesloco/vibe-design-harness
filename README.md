@@ -1,13 +1,19 @@
-# VibeDesign-Harness (v4.5.0)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+  <img alt="Vibe Design Harness — Offline UI/UX linter and deterministic design checks for AI agents" src="assets/banner-light.svg" width="100%">
+</picture>
 
-English | [Tiếng Việt](docs/README.vi.md)
+<p align="center">
+  <a href="https://github.com/teddyloco/vibe-design-harness/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddyloco/vibe-design-harness/test.yml?branch=main&style=flat-square&label=CI&color=2ea043" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/vibe-design-harness"><img src="https://img.shields.io/npm/v/vibe-design-harness?style=flat-square&color=374151" alt="npm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-374151?style=flat-square" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A520-374151?style=flat-square" alt="Node.js >= 20">
+</p>
 
-[![Version](https://img.shields.io/badge/version-4.5.0-10b981.svg)](#)
-[![License](https://img.shields.io/badge/license-MIT-1f6f3d.svg)](LICENSE)
-[![Gates](https://img.shields.io/badge/Multi--Stack_Gates-130%2B_Tiered_Rules_(Web_%2B_Mobile)-4f46e5.svg)](#)
-[![ShipCheck](https://img.shields.io/badge/ShipCheck-AEO_%2B_OG_%2B_Security-0e6ba8.svg)](#)
-[![MCP](https://img.shields.io/badge/MCP_Server-33_UI%2FUX_Tools-f59e0b.svg)](#)
-[![Templates](https://img.shields.io/badge/UI_Templates-22_Curated_MIT-15803d.svg)](references/templates.md)
+<p align="center">
+  <strong>VibeDesign-Harness v4.5.0</strong> · English · <a href="docs/README.vi.md">Tiếng Việt</a>
+</p>
 
 ## Quick Start — 6 AI Hosts & CLI
 
@@ -38,7 +44,7 @@ Clone or install once, then wire into your coding agent (pass `--dry-run` to pre
 
 ---
 
-## 🏛️ Unified Architecture (v4.5.0)
+## Unified Architecture (v4.5.0)
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -57,7 +63,7 @@ Clone or install once, then wire into your coding agent (pass `--dry-run` to pre
 
 ---
 
-## 🚀 Key Capabilities (v4.5.0)
+## Key Capabilities (v4.5.0)
 
 | Pillar | Core Functions | Output / Guarantee |
 | :--- | :--- | :--- |
@@ -70,7 +76,7 @@ Clone or install once, then wire into your coding agent (pass `--dry-run` to pre
 
 ---
 
-## ⚡ CLI Reference
+## CLI Reference
 
 ```bash
 # 0. Unslop-VN, ShipCheck AEO, Local Design Ledger & Before/After Story (v4.5.0)
@@ -121,7 +127,7 @@ npx vibe-design-harness probe http://localhost:3000 --quick --stress
 
 ---
 
-## 🔌 Model Context Protocol (MCP Server — 33 UI/UX Tools)
+## Model Context Protocol (MCP Server — 33 UI/UX Tools)
 
 Add **VibeDesign-Harness MCP** to Claude Code, Cursor, Codex, or Hermes Agent:
 
@@ -178,7 +184,7 @@ Add **VibeDesign-Harness MCP** to Claude Code, Cursor, Codex, or Hermes Agent:
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 ```
 vibe-design-harness/
