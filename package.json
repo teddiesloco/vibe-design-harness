@@ -90,7 +90,6 @@
   },
   "keywords": [
     "ags",
-    "agentsea",
     "vibe-design-harness",
     "ui-ux-design",
     "multi-stack-linter",
@@ -116,14 +115,14 @@
     "before-after-story",
     "mcp-server"
   ],
-  "author": "teddiesloco",
+  "author": "teddyloco",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/teddiesloco/vibe-design-harness.git"
+    "url": "git+https://github.com/teddyloco/vibe-design-harness.git"
   },
-  "homepage": "https://github.com/teddiesloco/vibe-design-harness#readme",
+  "homepage": "https://github.com/teddyloco/vibe-design-harness#readme",
   "bugs": {
-    "url": "https://github.com/teddiesloco/vibe-design-harness/issues"
+    "url": "https://github.com/teddyloco/vibe-design-harness/issues"
   }
 }

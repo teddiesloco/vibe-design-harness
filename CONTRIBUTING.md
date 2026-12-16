@@ -1,6 +1,6 @@
 # Contributing to `vibe-design-harness`
 
-Thank you for contributing to **vibe-design-harness** (maintained by Teddy100x / [AgentSea Labs](https://github.com/agentsea-labs)).
+Thank you for contributing to **vibe-design-harness**.
 
 ## Workflow
 
@@ -11,5 +11,4 @@ Thank you for contributing to **vibe-design-harness** (maintained by Teddy100x /
 
 ## Links
 
-- Maintainer: [Teddy100x](https://github.com/teddiesloco)
-- Organization: [AgentSea Labs](https://github.com/agentsea-labs)
+- Maintainer: [Teddy Loco](https://github.com/teddyloco)

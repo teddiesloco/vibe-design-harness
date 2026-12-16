@@ -227,7 +227,7 @@ export const COMPONENTS = {
       <span>© ${year}. All rights reserved.</span>
     </div>
     <div class="flex items-center gap-6">
-      <a href="https://github.com/teddiesloco/vibe-design-harness" class="hover:underline">GitHub</a>
+      <a href="https://github.com/teddyloco/vibe-design-harness" class="hover:underline">GitHub</a>
       <a href="https://www.npmjs.com/package/vibe-design-harness" class="hover:underline">NPM Registry</a>
       <a href="#privacy" class="hover:underline">Privacy</a>
       <a href="#terms" class="hover:underline">Terms</a>

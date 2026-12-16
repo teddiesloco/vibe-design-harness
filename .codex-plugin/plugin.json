@@ -3,11 +3,11 @@
   "version": "4.5.0",
   "description": "VibeDesign-Harness v4.5.0 (MIT · Unslop-VN + ShipCheck AEO Edition) — Multi-Stack UI/UX Anti-Slop Engine, Vietnamese AI Copy Guard & 3 Red Zones, 12 Vietnam DESIGN.md Presets, ShipCheck AEO/Security Scorer, Local Design Ledger & Interactive Before/After Story Exporter (31 MCP Tools).",
   "author": {
-    "name": "AgentSea / teddiesloco",
-    "url": "https://github.com/teddiesloco"
+    "name": "AgentSea / teddyloco",
+    "url": "https://github.com/teddyloco"
   },
-  "homepage": "https://github.com/teddiesloco/vibe-design-harness",
-  "repository": "https://github.com/teddiesloco/vibe-design-harness",
+  "homepage": "https://github.com/teddyloco/vibe-design-harness",
+  "repository": "https://github.com/teddyloco/vibe-design-harness",
   "license": "MIT",
   "keywords": [
     "vibe-design-harness",
@@ -24,13 +24,13 @@
     "displayName": "VibeDesign-Harness v4.5",
     "shortDescription": "Multi-stack UI/UX anti-slop linter, Unslop-VN copy guard, 12 VN DESIGN.md presets & ShipCheck AEO.",
     "longDescription": "Audit and remediate Web & Mobile UI with 130+ tiered Floor/Reflex/Advisory anti-slop gates, 44 Vietnamese AI copy rules, 3 Red Zones guard, ShipCheck AEO/Social/Security scorer, local design ledger, and interactive Before/After story exporter.",
-    "developerName": "AgentSea / teddiesloco",
+    "developerName": "AgentSea / teddyloco",
     "category": "Design",
     "capabilities": [
       "Read",
       "Write"
     ],
-    "websiteURL": "https://github.com/teddiesloco/vibe-design-harness",
+    "websiteURL": "https://github.com/teddyloco/vibe-design-harness",
     "defaultPrompt": [
       "Chấm điểm ShipCheck AEO và soi văn AI tiếng Việt (check_copy_vn) cho giao diện dự án này.",
       "Quét anti-slop đa nền tảng và xuất bộ DESIGN.md chuẩn ngành hàng Việt không tím slop."

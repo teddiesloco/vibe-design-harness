@@ -1094,7 +1094,7 @@ assert.strictEqual(pkgJson.version, '4.5.0');
 assert.strictEqual(pkgJson.license, 'MIT');
 
 const licenseTxt = fs.readFileSync(path.join(repoRoot, 'LICENSE'), 'utf-8');
-assert(licenseTxt.includes('MIT License') && licenseTxt.includes('AgentSea'), 'LICENSE must be MIT for AgentSea / teddiesloco');
+assert(licenseTxt.includes('MIT License') && licenseTxt.includes('AgentSea'), 'LICENSE must be MIT for AgentSea / teddyloco');
 
 const marketJson = JSON.parse(fs.readFileSync(path.join(repoRoot, '.claude-plugin', 'marketplace.json'), 'utf-8'));
 assert.strictEqual(marketJson.metadata.version, '4.5.0');
@@ -1177,8 +1177,10 @@ assert(skillMdTxt.includes('Giao Thức AI Co-Pilot') && skillMdTxt.includes('B�
 assert(cursorRuleTxt.includes('Giao Thức AI Co-Pilot') && cursorRuleTxt.includes('Bước 0') && cursorRuleTxt.includes('Chặng 5') && cursorRuleTxt.includes('doctor'), '.cursor/rules/vibe-design-harness.mdc missing AI Co-Pilot protocol');
 
 const readmeTxt = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf-8');
-assert(readmeTxt.includes('v4.5.0') && readmeTxt.includes('Quick Start Tiếng Việt'));
-assert(readmeTxt.includes('Giao Thức AI Co-Pilot') && readmeTxt.includes('doctor'), 'README.md missing AI Co-Pilot & doctor guide');
+assert(readmeTxt.includes('v4.5.0') && readmeTxt.includes('Quick Start'));
+assert(readmeTxt.includes('docs/README.vi.md') && readmeTxt.includes('doctor'), 'README.md missing Vietnamese link or doctor guide');
+const readmeViTxt = fs.readFileSync(path.join(repoRoot, 'docs', 'README.vi.md'), 'utf-8');
+assert(readmeViTxt.includes('Quick Start Tiếng Việt') && readmeViTxt.includes('Giao Thức AI Co-Pilot'), 'docs/README.vi.md missing Vietnamese Quick Start or AI Co-Pilot guide');
 for (const hostName of ['Claude Code', 'Codex', 'Antigravity', 'Cursor', 'OpenCode', 'VS Code']) {
     assert(readmeTxt.includes(hostName), `README.md missing host guide: ${hostName}`);
 }

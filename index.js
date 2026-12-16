@@ -154,7 +154,7 @@ export function fixUI(content) {
 
 export async function fetchRemoteRules() {
     try {
-        const response = await fetch('https://raw.githubusercontent.com/teddiesloco/vibe-design-harness/main/harness/remote_rules.json');
+        const response = await fetch('https://raw.githubusercontent.com/teddyloco/vibe-design-harness/main/harness/remote_rules.json');
         if (response.ok) {
             return await response.json();
         }

@@ -1,8 +1,8 @@
 name: vibe-design-harness
 version: "4.5.0"
 license: MIT
-author: AgentSea / teddiesloco
-repository: https://github.com/teddiesloco/vibe-design-harness
+author: AgentSea / teddyloco
+repository: https://github.com/teddyloco/vibe-design-harness
 
 interface:
   display_name: "VibeDesign-Harness v4.5 (Unslop-VN + ShipCheck AEO)"

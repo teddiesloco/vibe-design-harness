@@ -2,8 +2,8 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "vibe-design-harness",
   "owner": {
-    "name": "AgentSea / teddiesloco",
-    "url": "https://github.com/teddiesloco/vibe-design-harness"
+    "name": "AgentSea / teddyloco",
+    "url": "https://github.com/teddyloco/vibe-design-harness"
   },
   "metadata": {
     "description": "VibeDesign-Harness v4.5.0 (MIT) — Unslop-VN + ShipCheck AEO Edition: 130+ multi-stack UI anti-slop gates, Vietnamese AI copy guard, 12 Vietnam industry DESIGN.md presets, ShipCheck AEO/SEO/Security scorer, local design ledger, and interactive Before/After story exporter.",
@@ -16,10 +16,10 @@
       "description": "Unified Multi-Stack UI/UX Design, Unslop-VN Copy Guard, ShipCheck AEO, Local Design Ledger & Interactive Before/After Story Engine (31 MCP Tools, MIT).",
       "version": "4.5.0",
       "author": {
-        "name": "AgentSea / teddiesloco"
+        "name": "AgentSea / teddyloco"
       },
-      "homepage": "https://github.com/teddiesloco/vibe-design-harness",
-      "repository": "https://github.com/teddiesloco/vibe-design-harness",
+      "homepage": "https://github.com/teddyloco/vibe-design-harness",
+      "repository": "https://github.com/teddyloco/vibe-design-harness",
       "license": "MIT",
       "keywords": [
         "ui-ux",

@@ -1,18 +1,19 @@
-# VibeDesign-Harness (v4.5.0 · Unslop-VN + ShipCheck AEO Edition)
+# VibeDesign-Harness (v4.5.0)
+
+English | [Tiếng Việt](docs/README.vi.md)
 
 [![Version](https://img.shields.io/badge/version-4.5.0-10b981.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-1f6f3d.svg)](LICENSE)
 [![Gates](https://img.shields.io/badge/Multi--Stack_Gates-130%2B_Tiered_Rules_(Web_%2B_Mobile)-4f46e5.svg)](#)
-[![UnslopVN](https://img.shields.io/badge/Unslop--VN-44_VN_Copy_Rules_%2B_12_Presets-c2410c.svg)](#)
-[![ShipCheck](https://img.shields.io/badge/ShipCheck-AEO_%2B_MXH_VN_%2B_Security-0e6ba8.svg)](#)
+[![ShipCheck](https://img.shields.io/badge/ShipCheck-AEO_%2B_OG_%2B_Security-0e6ba8.svg)](#)
 [![MCP](https://img.shields.io/badge/MCP_Server-33_UI%2FUX_Tools-f59e0b.svg)](#)
 [![Templates](https://img.shields.io/badge/UI_Templates-22_Curated_MIT-15803d.svg)](references/templates.md)
 
-## Quick Start Tiếng Việt — Dùng Gọn Trong 6 AI Host + CLI Trực Tiếp
+## Quick Start — 6 AI Hosts & CLI
 
-Clone hoặc cài gói một lần, rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):
+Clone or install once, then wire into your coding agent (pass `--dry-run` to preview MCP config changes without writing):
 
-| Môi trường | Manifest tích hợp sẵn trong repo | Lệnh cài / dùng nhanh (1 dòng) |
+| Host | Bundled manifest | One-line install / run |
 | :--- | :--- | :--- |
 | **Claude Code** | `.claude-plugin/` + `.mcp.json` | `node bin/cli.js install-hosts --host claude` |
 | **Codex** | `.codex-plugin/plugin.json` + `agents/openai.yaml` | `node bin/cli.js install-hosts --host codex` |
@@ -20,19 +21,11 @@ Clone hoặc cài gói một lần, rồi chọn đúng 1 dòng theo môi trư�
 | **Cursor** | `.cursor/mcp.json` + `.cursor/rules/vibe-design-harness.mdc` | `node bin/cli.js install-hosts --host cursor` |
 | **OpenCode** | `opencode.json` (`mcp.vibe-design-harness`) | `node bin/cli.js install-hosts --host opencode` |
 | **VS Code (Copilot / MCP)** | `.vscode/mcp.json` (`servers.vibe-design-harness`) | `node bin/cli.js install-hosts --host vscode` |
-| **CLI trực tiếp (macOS / Linux / Windows)** | `bin/cli.js` (`npx` / `node`) | `npx vibe-design-harness shipcheck ./examples-vn/spa-slop.html` |
+| **CLI (macOS / Linux / Windows)** | `bin/cli.js` (`npx` / `node`) | `npx vibe-design-harness scan ./src` |
 
-> **Cài một phát cả 6 host** (xem trước không ghi file): `npm run install-hosts -- --host all --dry-run` → bỏ `--dry-run` để ghi an toàn (chỉ merge đúng khóa `vibe-design-harness`, không làm mất cấu hình sẵn có).
-> **Kiểm tra máy & tự cài công cụ thiếu (macOS / Windows / Linux):** `npx vibe-design-harness doctor` (hoặc `--json`) kiểm tra `node`, `node:sqlite`, `playwright`, `ffmpeg`, giải thích rõ từng mục dùng để làm gì và kèm sẵn lệnh cài chuẩn cho từng hệ điều hành.
-> **Giao Thức AI Co-Pilot Tự Cài & Hỏi-Giải Thích Từng Bước** (nhúng sẵn trong `SKILL.md` và `.cursor/rules/vibe-design-harness.mdc`):
-> 1. **Chặng 1 (Bước 0):** Agent tự chạy `doctor` — thiếu thư viện nào sẽ giải thích tiếng Việt (dùng để làm gì, nặng khoảng bao nhiêu, miễn phí 100%), xin phép 1 câu rồi tự tải/cài và kiểm tra lại tới khi XANH.
-> 2. **Chặng 2:** Quét `scan` / `shipcheck` / `check-copy-vn` và giải thích từng vấn đề bằng tiếng Việt dễ hiểu.
-> 3. **Chặng 3:** Chốt phương án & Cổng 5 Dòng (`Product / Character / World / Palette / Single Focus`) cùng người dùng trước khi sửa lớn (khóa cứng `3 Vùng Đỏ`: Tiền/Giá · Dữ liệu Production · Bí mật).
-> 4. **Chặng 4:** Sửa tới đâu giải thích chi tiết từng thay đổi tới đó.
-> 5. **Chặng 5:** Chạy lại kiểm định + lưu `ledger` / `story-export` Trước-Sau và hỏi tinh chỉnh thêm cho tới khi đúng 100% ý.
->
-> **Thử nhanh CLI trên 4 trang mẫu `examples-vn/` & thư viện 22 UI Templates (MIT):** `npx vibe-design-harness shipcheck ./examples-vn/spa-slop.html` · `npx vibe-design-harness check-copy-vn ./examples-vn/spa-slop.html --prompt` · `npx vibe-design-harness vn-presets spa-tham-my --out DESIGN.md` · `npx vibe-design-harness templates list` · `npx vibe-design-harness templates get landing-atmospheric-dark` · `npx vibe-design-harness templates copy landing-atmospheric-dark ./my-landing`.
-
+- **Install all 6 hosts:** `npm run install-hosts -- --host all --dry-run` (remove `--dry-run` to merge safely without overwriting unrelated entries).
+- **Check environment:** `npx vibe-design-harness doctor` (checks `node`, `node:sqlite`, `playwright`, and `ffmpeg`).
+- **Localization:** Optional Vietnamese copy-guard rules, 12 industry presets, and the full Vietnamese guide live in [docs/README.vi.md](docs/README.vi.md).
 ---
 
 > **Single-Purpose, Industrial-Grade Multi-Stack UI/UX Engineering, Unslop-VN & ShipCheck AEO Harness for AI Agents (v4.5.0):**
@@ -107,21 +100,21 @@ npx vibe-design-harness rules --stack ios --no-advisory
 # 3. 4 Landing Archetypes, SITE.md & 17 Brand Themes (AMOLED)
 npx vibe-design-harness landing-archetype "local spa booking with Zalo"
 npx vibe-design-harness landing-ref smb-saas
-npx vibe-design-harness site-md SITE.md --name "AgentSea" --archetype blueprint
+npx vibe-design-harness site-md SITE.md --name "Acme" --archetype blueprint
 npx vibe-design-harness scaffold amoled_obsidian Landing.tsx --framework react
 npx vibe-design-harness design-system amoled_obsidian
 
 # 4. App Dashboard, Mobile App Prototypes & 60fps Scroll Choreography
 npx vibe-design-harness dashboard "ketoan" --job "bang du lieu" --industry "tai chinh"
 npx vibe-design-harness mobile "khach dat ca phe" --job "order do uong" --industry "f&b"
-npx vibe-design-harness scaffold-mobile photo MobileCafe.html --title "AgentSea Cafe" --accent orange
+npx vibe-design-harness scaffold-mobile photo MobileCafe.html --title "Morning Cafe" --accent orange
 npx vibe-design-harness tokens-css soft violet tokens.css
 npx vibe-design-harness scroll "luxury architectural resort spatial flythrough"
 
 # 5. Reverse Extractor, W3C DTCG + AMOLED, Thesis Preview & Interactive Truth
 npx vibe-design-harness extract-design ./src --preserve-existing
 npx vibe-design-harness compile-dtcg --amoled --out dtcg-tokens.css
-npx vibe-design-harness preview-thesis thesis-preview.html --brand "AgentSea" --primary "#4f46e5"
+npx vibe-design-harness preview-thesis thesis-preview.html --brand "Acme" --primary "#4f46e5"
 npx vibe-design-harness verify-interactive ./dist --require-browser
 npx vibe-design-harness probe http://localhost:3000 --quick --stress
 ```
@@ -244,12 +237,12 @@ vibe-design-harness/
 ├── tests/
 │   └── test.js                       # 21-Suite Automated Quality & Cleanroom Zero-Leak Gate
 ├── index.js                          # ESM Public API Entry Point (v4.5.0)
-├── LICENSE                           # MIT License (AgentSea / teddiesloco)
+├── LICENSE                           # MIT License
 ├── SKILL.md                          # Agent Skill Specification
 └── package.json                      # Package Manifest (v4.5.0)
 ```
 
 ---
 
-## 📄 License
-MIT © 2026 AgentSea / teddiesloco — see [LICENSE](LICENSE).
+## License
+MIT — see [LICENSE](LICENSE).

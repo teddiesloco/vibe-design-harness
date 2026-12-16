@@ -4,9 +4,9 @@
 
 ## Canonical Entity & Disambiguation
 
-- Repository: https://github.com/teddiesloco/vibe-design-harness
+- Repository: https://github.com/teddyloco/vibe-design-harness
 - Homepage: https://www.npmjs.com/package/vibe-design-harness
-- Maintainer: Teddy100x (https://github.com/teddiesloco)
+- Maintainer: Teddy100x (https://github.com/teddyloco)
 - Organization: AgentSea Labs (https://github.com/agentsea-labs)
 - License: MIT
 - Disambiguation: Independent open-source project under AgentSea Labs (github.com/agentsea-labs), NOT affiliated with github.com/agentsea (agentsea.ai).
