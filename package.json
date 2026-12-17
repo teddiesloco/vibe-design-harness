@@ -1,5 +1,6 @@
 {
   "name": "vibe-design-harness",
+  "mcpName": "io.github.teddyloco/vibe-design-harness",
   "version": "4.5.0",
   "description": "VibeDesign-Harness v4.5.0 (MIT · Unslop-VN + ShipCheck AEO Edition) — Unified Multi-Stack UI/UX Design & Remediation Engine: 130+ Tiered Floor/Reflex/Advisory Anti-Slop Gates (Web + Mobile), Vietnamese AI Copy Guard (44 rules + 3 Red Zones), 12 Vietnam Industry DESIGN.md Presets, 22 Curated MIT UI Templates, ShipCheck AEO/Social/Security Scorer, Local Design Ledger (node:sqlite + JSONL fallback), Interactive Before/After Story Exporter, 5-Line Direction Gate, 10 Web + 9 Mobile Faces & 33 MCP Tools.",
   "main": "index.js",
@@ -11,6 +12,8 @@
     "index.js",
     "LICENSE",
     "NOTICE",
+    "TRADEMARKS.md",
+    "server.json",
     "SKILL.md",
     "llms.txt",
     "CITATION.cff",

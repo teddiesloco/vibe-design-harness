@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.teddyloco/vibe-design-harness",
+  "title": "Vibe Design Harness",
+  "description": "Offline UI/UX linter and design-check toolkit with CLI and MCP support.",
+  "websiteUrl": "https://github.com/teddyloco/vibe-design-harness",
+  "repository": {
+    "url": "https://github.com/teddyloco/vibe-design-harness",
+    "source": "github"
+  },
+  "version": "4.5.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "vibe-design-harness",
+      "version": "4.5.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the MCP server over stdio."
+        }
+      ]
+    }
+  ]
+}

@@ -194,6 +194,11 @@ async function main() {
         process.exit(0);
     }
 
+    if (command === 'mcp') {
+        await import('./mcp-server.js');
+        return;
+    }
+
     if (command === 'scan') {
         const target = (args[1] && !args[1].startsWith('--')) ? args[1] : process.cwd();
         const stack = getFlagValue('--stack', null);
