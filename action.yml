@@ -1,0 +1,59 @@
+name: "Vibe Design Harness Scan"
+description: "Run deterministic vibe-design-harness UI/UX lint checks in CI."
+author: "teddyloco"
+branding:
+  icon: "layout"
+  color: "green"
+inputs:
+  path:
+    description: "Directory or file path to scan."
+    required: false
+    default: "."
+  stack:
+    description: "Optional stack filter passed to --stack (for example: web, ios, android, flutter, react-native, all)."
+    required: false
+    default: ""
+  no-advisory:
+    description: "Set to 'true' to skip advisory findings (--no-advisory)."
+    required: false
+    default: "false"
+  strict-advisory:
+    description: "Set to 'true' to fail on advisory findings (--strict-advisory)."
+    required: false
+    default: "false"
+  version:
+    description: "npm version of vibe-design-harness to run."
+    required: false
+    default: "4.5.0"
+  node-version:
+    description: "Node.js version to set up."
+    required: false
+    default: "22"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Run scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_STACK: ${{ inputs.stack }}
+        INPUT_NO_ADVISORY: ${{ inputs.no-advisory }}
+        INPUT_STRICT_ADVISORY: ${{ inputs.strict-advisory }}
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        cmd=(npx --yes "vibe-design-harness@${INPUT_VERSION}" scan "$INPUT_PATH")
+        if [ -n "$INPUT_STACK" ]; then
+          cmd+=(--stack "$INPUT_STACK")
+        fi
+        if [ "$INPUT_NO_ADVISORY" = "true" ]; then
+          cmd+=(--no-advisory)
+        fi
+        if [ "$INPUT_STRICT_ADVISORY" = "true" ]; then
+          cmd+=(--strict-advisory)
+        fi
+        "${cmd[@]}"
